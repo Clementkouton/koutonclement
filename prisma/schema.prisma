@@ -1,0 +1,221 @@
+// ============================================================
+// WEBGIVEVERSE — Schéma Prisma (PRODUCTION : PostgreSQL / Neon)
+// ------------------------------------------------------------
+// Base : PostgreSQL (Neon). URL via DATABASE_URL (voir .env.example).
+// Pour un développement local sans Postgres, utiliser
+// prisma/schema.sqlite.prisma (mêmes modèles, provider SQLite).
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Énumérations ----------
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum PlanType {
+  STARTER
+  AUTOMATION
+  SAAS_ON_DEMAND
+}
+
+enum WorkflowStatus {
+  ACTIVE
+  PAUSED
+  MAINTENANCE
+}
+
+enum InvoiceStatus {
+  PAID
+  PENDING
+}
+
+enum ActivityStatus {
+  SUCCESS
+  FAILED
+  RUNNING
+}
+
+enum MessageSender {
+  CLIENT
+  ADMIN
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  DONE
+  ON_HOLD
+}
+
+enum QuoteStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  CLOSED
+}
+
+// ---------- Modèles ----------
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(CLIENT)
+  company      String?
+  phone        String?
+  // Abonnement & crédits IA
+  planType     PlanType?
+  planStatus   String? // active | pending_payment | canceled
+  planRenewsAt DateTime?
+  creditsTotal Int       @default(0)
+  creditsUsed  Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workflows      Workflow[]
+  activities     AiActivity[]
+  weeklyStats    WeeklyStat[]
+  invoices       Invoice[]
+  messages       Message[]
+  apiKeys        ApiKey[]
+  clientProjects ClientProject[]
+}
+
+model Workflow {
+  id            String         @id @default(cuid())
+  userId        String
+  name          String
+  channel       String // WhatsApp | Web | Email | CRM
+  description   String
+  status        WorkflowStatus @default(ACTIVE)
+  runsThisMonth Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AiActivity {
+  id           String         @id @default(cuid())
+  userId       String
+  workflowName String
+  channel      String
+  description  String
+  status       ActivityStatus @default(SUCCESS)
+  durationSec  Int            @default(4)
+  createdAt    DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model WeeklyStat {
+  id           String   @id @default(cuid())
+  userId       String
+  weekStart    DateTime
+  label        String // ex. "S48"
+  aiExecutions Int
+  tasksSaved   Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekStart])
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  userId    String
+  number    String        @unique
+  title     String
+  amount    Float
+  currency  String        @default("FCFA")
+  status    InvoiceStatus @default(PENDING)
+  dueDate   DateTime?
+  items     Json? // [{ label, qty, unitPrice }]
+  notes     String?
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  userId    String
+  sender    MessageSender
+  body      String
+  read      Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  whatsapp    String?
+  projectType String
+  budget      String?
+  message     String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model QuoteRequest {
+  id        String      @id @default(cuid())
+  name      String
+  email     String
+  plan      PlanType
+  currency  String      @default("FCFA")
+  message   String?
+  status    QuoteStatus @default(NEW)
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  key        String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ClientProject {
+  id          String        @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  progress    Int           @default(0)
+  status      ProjectStatus @default(IN_PROGRESS)
+  updatedAt   DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
