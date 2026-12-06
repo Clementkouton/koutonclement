@@ -234,7 +234,7 @@ model ApiKey {
 
 model ClientProject {
   id          String        @id @default(cuid())
-  userId       String
+  userId      String
   name        String
   description String? @db.Text
   progress    Int           @default(0)
