@@ -11,6 +11,7 @@ import {
   IconCalendarPlus,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface NavbarProps {
   user: { name: string; role: "CLIENT" | "ADMIN" } | null;
@@ -66,6 +67,7 @@ export function Navbar({ user }: NavbarProps) {
 
             {/* Actions desktop */}
             <div className="hidden md:flex items-center gap-3">
+              <ThemeToggle />
               <Link
                 href={user ? "/dashboard" : "/login"}
                 className="flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-sm font-medium text-paper transition-colors hover:border-flame/50 hover:text-flame"
@@ -119,7 +121,8 @@ export function Navbar({ user }: NavbarProps) {
                     {link.label}
                   </Link>
                 ))}
-                <div className="flex gap-2 pt-3">
+                <div className="flex items-center gap-2 pt-3">
+                  <ThemeToggle className="h-11 w-11 rounded-xl" iconSize={18} />
                   <Link
                     href={user ? "/dashboard" : "/login"}
                     onClick={() => setOpen(false)}

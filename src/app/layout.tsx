@@ -39,9 +39,19 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * Script anti-FOUC : applique la classe `dark` (défaut) ou `light` sur <html>
+ * avant le premier rendu, depuis localStorage (`theme`, avec migration de
+ * l'ancienne clé `wg-theme`). Exécuté inline dans <head> → zéro flash.
+ */
+const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){var l=localStorage.getItem("wg-theme");t=l==="light"?"light":"dark";}var r=document.documentElement;r.classList.remove("light","dark");r.classList.add(t);r.style.colorScheme=t;}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className="scroll-smooth">
+    <html lang="fr" className="scroll-smooth dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="bg-night text-paper font-sans antialiased">
         {children}
         <Toaster

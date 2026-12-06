@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -15,14 +15,13 @@ import {
   IconWorld,
   IconLogout,
   IconSearch,
-  IconSunMoon,
-  IconSun,
   IconMenu2,
   IconX,
   IconChevronRight,
   IconArrowRight,
 } from "@tabler/icons-react";
 import { cn, initials } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface ShellUser {
   name: string;
@@ -183,22 +182,7 @@ export function DashboardShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [light, setLight] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-
-  // Thème persistant (clair/sombre) — sombre par défaut
-  useEffect(() => {
-    const saved = localStorage.getItem("wg-theme");
-    if (saved === "light") setLight(true);
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setLight((prev) => {
-      const next = !prev;
-      localStorage.setItem("wg-theme", next ? "light" : "dark");
-      return next;
-    });
-  }, []);
 
   // Raccourci ⌘K / Ctrl+K
   useEffect(() => {
@@ -289,7 +273,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className={cn("dash min-h-screen ds-bg", light && "theme-light")}>
+    <div className="dash ds-bg min-h-screen">
       {/* Palette ⌘K */}
       <CommandPalette
         open={paletteOpen}
@@ -355,14 +339,8 @@ export function DashboardShell({
               </kbd>
             </button>
 
-            {/* Thème clair/sombre */}
-            <button
-              onClick={toggleTheme}
-              className="rounded-xl border border-[var(--db-border)] bg-[var(--db-surface)] p-2 text-[var(--db-muted)] transition-colors hover:border-flame/40 hover:text-flame"
-              aria-label="Basculer le thème"
-            >
-              {light ? <IconSunMoon size={17} stroke={1.8} /> : <IconSun size={17} stroke={1.8} />}
-            </button>
+            {/* Thème clair/sombre — Soleil/Lune, global et persistant */}
+            <ThemeToggle />
 
             {/* Menu utilisateur */}
             <div className="relative">
