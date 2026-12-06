@@ -2,8 +2,6 @@
 // WEBGIVEVERSE — Schéma Prisma (PRODUCTION : PostgreSQL / Neon)
 // ------------------------------------------------------------
 // Base : PostgreSQL (Neon). URL via DATABASE_URL (voir .env.example).
-// Pour un développement local sans Postgres, utiliser
-// prisma/schema.sqlite.prisma (mêmes modèles, provider SQLite).
 // ============================================================
 
 generator client {
@@ -63,6 +61,31 @@ enum QuoteStatus {
   CLOSED
 }
 
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  EXPIRED
+  CANCELED
+}
+
+enum TransactionFlow {
+  SOFTPAY
+  CHECKOUT
+}
+
+enum PaymentKind {
+  PLAN
+  CREDITS
+  INVOICE
+}
+
+enum ActivityActor {
+  SYSTEM
+  CLIENT
+  ADMIN
+}
+
 // ---------- Modèles ----------
 
 model User {
@@ -89,6 +112,8 @@ model User {
   messages       Message[]
   apiKeys        ApiKey[]
   clientProjects ClientProject[]
+  transactions   Transaction[]
+  activityLogs   ActivityLog[]
 }
 
 model Workflow {
@@ -148,7 +173,8 @@ model Invoice {
   notes     String?
   createdAt DateTime      @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
 
   @@index([userId])
 }
@@ -218,4 +244,76 @@ model ClientProject {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// ---------- Paiements SasPay ----------
+
+// Chaque tentative de paiement (le "Réessayer" crée une nouvelle ligne
+// avec une nouvelle Idempotency-Key, la facture restant la même).
+model Transaction {
+  id                String            @id @default(cuid())
+  reference         String            @unique // référence interne WGV-PAY-…
+  idempotencyKey    String            @unique // UUID v4 envoyé à SasPay sur les créations
+  saspayId          String?           @unique // id SasPay (UUID du payment)
+  saspayReference   String? // référence SasPay (TXN-…)
+  checkoutSessionId String?           @unique // id de session checkout hébergée
+  flow              TransactionFlow // SOFTPAY (push/redirect) | CHECKOUT (page hébergée)
+  kind              PaymentKind // PLAN | CREDITS | INVOICE
+  planType          PlanType? // si kind = PLAN
+  credits           Int? // si kind = CREDITS
+  invoiceId         String?
+  userId            String
+  amount            Float
+  currency          String            @default("XOF")
+  country           String? // ISO2, ex. BJ
+  network           String? // mtn_bj | moov_bj | celtiis_bj | card | crypto | …
+  phone             String? // E.164, ex. +22997505050
+  customerEmail     String?
+  customerName      String?
+  description       String?
+  status            TransactionStatus @default(PENDING)
+  redirectUrl       String? // checkout_url si SasPay renvoie une redirection
+  ussdInstructions  String? // instructions du push USSD à afficher
+  rawResponse       Json? // dernière réponse brute SasPay (audit)
+  failureReason     String?
+  paidAt            DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([invoiceId])
+}
+
+// Journal d'activité de back-office (paiements, activations, erreurs).
+model ActivityLog {
+  id        String        @id @default(cuid())
+  userId    String?
+  actor     ActivityActor @default(SYSTEM)
+  type      String // ex. payment.success | payment.failed | credits.added
+  message   String
+  meta      Json?
+  createdAt DateTime      @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([type])
+}
+
+// Événements webhook reçus (idempotence : eventId unique).
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String    @default("SASPAY")
+  eventId     String    @unique // ex. "transaction.success:<id>"
+  eventType   String
+  reference   String?
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([reference])
 }
