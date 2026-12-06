@@ -536,7 +536,7 @@ export function PaymentDialog({ open, onClose, product, onPaid }: PaymentDialogP
                   </p>
                   <p className="mt-2 max-w-sm text-xs leading-relaxed text-[var(--db-muted)]">
                     Après paiement, vous reviendrez automatiquement. La validation finale est confirmée côté serveur —
-                    votre compte n&apos;est crédité qu'à ce moment-là.
+                    votre compte n&apos;est crédité qu&apos;à ce moment-là.
                   </p>
                   {redirectUrl && (
                     <a href={redirectUrl} className="mt-4 text-xs font-semibold text-flame underline underline-offset-2">
