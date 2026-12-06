@@ -121,7 +121,7 @@ model Workflow {
   userId       String
   name         String
   channel      String // WhatsApp | Web | Email | CRM
-  description  String
+  description  String @db.Text
   status       WorkflowStatus @default(ACTIVE)
   runsThisMonth Int           @default(0)
   createdAt    DateTime       @default(now())
@@ -137,7 +137,7 @@ model AiActivity {
   userId       String
   workflowName String
   channel      String
-  description  String
+  description  String @db.Text
   status       ActivityStatus @default(SUCCESS)
   durationSec  Int            @default(4)
   createdAt    DateTime       @default(now())
@@ -169,8 +169,8 @@ model Invoice {
   currency  String        @default("FCFA")
   status    InvoiceStatus @default(PENDING)
   dueDate   DateTime?
-  items     Json? // [{ label, qty, unitPrice }]
-  notes     String?
+  items     Json?  @db.JsonB // [{ label, qty, unitPrice }]
+  notes     String? @db.Text
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -183,7 +183,7 @@ model Message {
   id        String        @id @default(cuid())
   userId    String
   sender    MessageSender
-  body      String
+  body      String @db.Text
   read      Boolean       @default(false)
   createdAt DateTime      @default(now())
 
@@ -199,7 +199,7 @@ model ContactMessage {
   whatsapp    String?
   projectType String
   budget      String?
-  message     String
+  message     String @db.Text
   read        Boolean  @default(false)
   createdAt   DateTime @default(now())
 
@@ -212,7 +212,7 @@ model QuoteRequest {
   email     String
   plan      PlanType
   currency  String      @default("FCFA")
-  message   String?
+  message   String? @db.Text
   status    QuoteStatus @default(NEW)
   createdAt DateTime    @default(now())
 
@@ -234,9 +234,9 @@ model ApiKey {
 
 model ClientProject {
   id          String        @id @default(cuid())
-  userId      String
+  userId       String
   name        String
-  description String?
+  description String? @db.Text
   progress    Int           @default(0)
   status      ProjectStatus @default(IN_PROGRESS)
   updatedAt   DateTime      @updatedAt
@@ -270,12 +270,12 @@ model Transaction {
   phone           String? // E.164, ex. +22997505050
   customerEmail   String?
   customerName    String?
-  description     String?
+  description     String? @db.Text
   status          TransactionStatus @default(PENDING)
   redirectUrl     String? // checkout_url si SasPay renvoie une redirection
-  ussdInstructions String? // instructions du push USSD à afficher
-  rawResponse     Json? // dernière réponse brute SasPay (audit)
-  failureReason   String?
+  ussdInstructions String? @db.Text // instructions du push USSD à afficher
+  rawResponse     Json?  @db.JsonB // dernière réponse brute SasPay (audit)
+  failureReason   String? @db.Text
   paidAt          DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
@@ -294,8 +294,8 @@ model ActivityLog {
   userId    String?
   actor     ActivityActor @default(SYSTEM)
   type      String // ex. payment.success | payment.failed | credits.added
-  message   String
-  meta      Json?
+  message   String @db.Text
+  meta      Json?  @db.JsonB
   createdAt DateTime @default(now())
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -311,7 +311,7 @@ model WebhookEvent {
   eventId    String    @unique // ex. "transaction.success:<id>"
   eventType  String
   reference  String?
-  payload    Json
+  payload    Json   @db.JsonB
   processedAt DateTime?
   createdAt  DateTime  @default(now())
 
