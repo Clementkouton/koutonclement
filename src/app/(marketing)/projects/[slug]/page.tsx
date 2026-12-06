@@ -5,7 +5,6 @@ import {
   IconArrowLeft,
   IconArrowUpRight,
   IconBrandGithub,
-  IconGitCommit,
   IconTarget,
   IconLayout2,
   IconBolt,
@@ -62,8 +61,8 @@ export default async function ProjectCasePage({ params }: Props) {
               {project.category}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 text-xs text-mist">
-              <IconGitCommit size={13} stroke={1.8} className="text-honey" />
-              {project.commits}
+              <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+              {project.status}
             </span>
           </div>
 

@@ -70,7 +70,7 @@ export function AiWidget() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       from: "bot",
-      text: "Bonjour ! Je suis l'assistant virtuel de Webgiverse. Posez-moi vos questions sur les services, les tarifs ou les délais — ou écrivez directement à Clément.",
+      text: "Bonjour ! Je suis l'assistant virtuel de Clément Labs. Posez-moi vos questions sur les services, les tarifs ou les délais — ou écrivez directement à Clément.",
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -131,7 +131,7 @@ export function AiWidget() {
                 <IconRobot size={20} stroke={1.8} />
               </span>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-paper">Assistant Webgiverse</p>
+                <p className="text-sm font-semibold text-paper">Assistant Clément Labs</p>
                 <p className="flex items-center gap-1.5 text-xs text-mist">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-400 pulse-dot" />
                   Répond en quelques secondes

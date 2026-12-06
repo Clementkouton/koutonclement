@@ -22,6 +22,7 @@ import {
 } from "@tabler/icons-react";
 import { cn, initials } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark } from "@/components/brand-logo";
 
 interface ShellUser {
   name: string;
@@ -211,12 +212,10 @@ export function DashboardShell({
   const sidebarContent = (
     <>
       {/* Logo */}
-      <Link href="/" className="flex items-center gap-3 px-5 py-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-flame to-honey font-display text-sm font-bold text-night">
-          CK
-        </span>
+      <Link href="/" className="group flex items-center gap-3 px-5 py-5">
+        <BrandMark />
         <div>
-          <p className="font-display text-sm font-bold text-[var(--db-text)]">Webgiverse</p>
+          <p className="font-display text-sm font-bold text-[var(--db-text)]">Clément Labs</p>
           <p className="text-[10px] uppercase tracking-wider text-[var(--db-muted)]">
             Portail Client
           </p>
@@ -235,7 +234,7 @@ export function DashboardShell({
               className={cn(
                 "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
                 active
-                  ? "bg-flame/15 text-flame"
+                  ? "nav-active text-flame"
                   : "text-[var(--db-muted)] hover:bg-[var(--db-surface-2)] hover:text-[var(--db-text)]"
               )}
             >
@@ -282,7 +281,7 @@ export function DashboardShell({
       />
 
       {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-[var(--db-border)] bg-[var(--db-surface)] lg:flex">
+      <aside className="ds-shadow fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-[var(--db-border)] bg-[var(--db-surface)] lg:flex">
         {sidebarContent}
       </aside>
 
@@ -302,7 +301,7 @@ export function DashboardShell({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[var(--db-border)] bg-[var(--db-surface)] lg:hidden"
+              className="ds-shadow fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[var(--db-border)] bg-[var(--db-surface)] lg:hidden"
             >
               {sidebarContent}
             </motion.aside>
@@ -313,7 +312,7 @@ export function DashboardShell({
       {/* Contenu principal */}
       <div className="lg:pl-72">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[var(--db-border)] bg-[var(--db-bg)]/80 px-4 backdrop-blur-xl sm:px-6">
+        <header className="ds-shadow sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[var(--db-border)] bg-[var(--db-surface)]/80 px-4 backdrop-blur-xl sm:px-6">
           <button
             onClick={() => setMobileOpen(true)}
             className="rounded-lg p-2 text-[var(--db-muted)] hover:bg-[var(--db-surface-2)] lg:hidden"
@@ -348,7 +347,7 @@ export function DashboardShell({
                 onClick={() => setUserMenuOpen((v) => !v)}
                 className="flex items-center gap-2.5 rounded-xl border border-[var(--db-border)] bg-[var(--db-surface)] py-1.5 pl-1.5 pr-3 transition-colors hover:border-flame/40"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-flame to-honey font-display text-xs font-bold text-night">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-flame to-honey font-display text-xs font-bold text-[var(--on-accent)]">
                   {initials(user.name)}
                 </span>
                 <span className="hidden text-left sm:block">
