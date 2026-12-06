@@ -9,7 +9,6 @@
     "start": "next start",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
-    "db:push:local": "prisma db push --schema prisma/schema.sqlite.prisma",
     "db:seed": "node prisma/seed.mjs",
     "typecheck": "tsc --noEmit"
   },
