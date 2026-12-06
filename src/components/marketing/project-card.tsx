@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconArrowUpRight, IconGitCommit } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import type { ProjectCase } from "@/lib/content";
 import { MockupFrame } from "@/components/marketing/mockup";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ export function ProjectCard({
       )}
     >
       <div className="p-6 sm:p-7">
-        {/* Badges année / techno / commits */}
+        {/* Badges année / catégorie / statut produit */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-flame/30 bg-flame/10 px-3 py-1 text-xs font-semibold text-flame">
             {project.year}
@@ -31,8 +31,8 @@ export function ProjectCard({
             {project.category}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-night px-3 py-1 text-xs text-mist">
-            <IconGitCommit size={13} stroke={1.8} className="text-honey" />
-            {project.commits}
+            <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+            {project.status}
           </span>
         </div>
 

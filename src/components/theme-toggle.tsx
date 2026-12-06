@@ -1,10 +1,10 @@
 "use client";
 
 // ============================================================
-// WEBGIVEVERSE — Bascule de thème globale Soleil / Lune
+// CLÉMENT LABS — Bascule de thème globale Soleil / Lune
 // ------------------------------------------------------------
 // - dark (défaut)   : fond #0A0A0A · accent #F97316 — icône IconSun
-// - light (AAA)     : fond #FFFFFF · accent #EA580C — icône IconMoon
+// - light (premium) : fond #F8FAFC · cartes #FFFFFF — icône IconMoon
 // - Persistance : localStorage (`theme`), migration de `wg-theme`
 // - La classe est appliquée sur <html> par le script anti-FOUC du
 //   layout ; ici on lit l'état réel du DOM après montage (aucun
@@ -74,10 +74,10 @@ export function ThemeToggle({ className, iconSize = 17 }: ThemeToggleProps) {
   return (
     <button
       onClick={toggle}
-      aria-label={isDark ? "Activer le thème clair (contraste élevé)" : "Activer le thème sombre"}
+      aria-label={isDark ? "Activer le thème clair" : "Activer le thème sombre"}
       title={isDark ? "Passer en thème clair" : "Passer en thème sombre"}
       className={cn(
-        "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-panel text-mist transition-colors hover:border-flame/50 hover:text-flame",
+        "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-panel text-mist transition-colors hover:border-flame/50 hover:text-flame",
         className,
       )}
     >

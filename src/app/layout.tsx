@@ -6,13 +6,13 @@ import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: {
-    default: "Webgiverse — Clément Kouton | Automatisation IA & SaaS sur mesure",
-    template: "%s | Webgiverse — Clément Kouton",
+    default: "Clément Labs — Clément Kouton | Ingénierie Logicielle & Automatisation IA",
+    template: "%s | Clément Labs — Clément Kouton",
   },
   description:
-    "Clément Kouton, ingénieur génie logiciel (Master 2 GL à l'IFRI). Automatisation IA, assistants virtuels WhatsApp/RAG, plateformes SaaS sur mesure et design UI/UX. Basé au Bénin, disponible en remote international.",
+    "Clément Kouton, ingénieur génie logiciel (Master 2 GL à l'IFRI), fondateur de Clément Labs. Automatisation IA, assistants virtuels WhatsApp/RAG, plateformes SaaS sur mesure et design UI/UX. Basé au Bénin, disponible en remote international.",
   keywords: [
-    "Webgiverse",
+    "Clément Labs",
     "Clément Kouton",
     "automatisation IA",
     "n8n",
@@ -24,12 +24,12 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Clément Kouton" }],
   openGraph: {
-    title: "Webgiverse — Clément Kouton",
+    title: "Clément Labs — Clément Kouton",
     description:
       "Automatisation IA, assistants virtuels et plateformes SaaS sur mesure. Ingénieur génie logiciel, Master 2 GL à l'IFRI.",
     type: "website",
     locale: "fr_FR",
-    siteName: "Webgiverse",
+    siteName: "Clément Labs",
   },
 };
 

@@ -4,14 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  IconMenu2,
-  IconX,
-  IconLayoutDashboard,
-  IconCalendarPlus,
-} from "@tabler/icons-react";
+import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark, BrandWord } from "@/components/brand-logo";
 
 interface NavbarProps {
   user: { name: string; role: "CLIENT" | "ADMIN" } | null;
@@ -20,11 +16,16 @@ interface NavbarProps {
 const LINKS = [
   { href: "/", label: "Accueil" },
   { href: "/projects", label: "Projets" },
-  { href: "/services", label: "Services & Tarifs" },
+  { href: "/services", label: "Services" },
   { href: "/about", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];
 
+/**
+ * Navbar CLÉMENT LABS — SaaS premium, une seule ligne sur desktop.
+ * Conteneur max-w-7xl · liens `whitespace-nowrap shrink-0` (aucun
+ * retour à la ligne, même à 1280px) · tiroir mobile sous 1024px.
+ */
 export function Navbar({ user }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -32,20 +33,16 @@ export function Navbar({ user }: NavbarProps) {
   return (
     <header className="fixed top-0 inset-x-0 z-50">
       <nav className="glass-nav border-b border-line/60">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-flame to-honey font-display text-sm font-bold text-night shadow-lg shadow-flame/20 transition-transform group-hover:scale-105">
-                CK
-              </span>
-              <span className="font-display text-lg font-bold tracking-tight text-paper">
-                Webgiverse
-              </span>
+        <div className="mx-auto max-w-7xl px-6 py-3">
+          <div className="flex items-center justify-between gap-6">
+            {/* Logo — icône géométrique orange + Clément Labs */}
+            <Link href="/" className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+              <BrandMark />
+              <BrandWord className="text-lg" />
             </Link>
 
-            {/* Liens desktop */}
-            <div className="hidden md:flex items-center gap-1">
+            {/* Liens centraux — une seule ligne, fluides et aérés */}
+            <div className="hidden items-center gap-7 text-sm font-medium lg:flex">
               {LINKS.map((link) => {
                 const active = pathname === link.href;
                 return (
@@ -53,10 +50,10 @@ export function Navbar({ user }: NavbarProps) {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                      "shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 transition-colors",
                       active
-                        ? "bg-flame/10 text-flame"
-                        : "text-mist hover:text-paper hover:bg-white/5"
+                        ? "nav-active text-flame"
+                        : "text-mist hover:text-flame"
                     )}
                   >
                     {link.label}
@@ -65,37 +62,35 @@ export function Navbar({ user }: NavbarProps) {
               })}
             </div>
 
-            {/* Actions desktop */}
-            <div className="hidden md:flex items-center gap-3">
-              <ThemeToggle />
+            {/* Actions à droite — thème, espace client, RDV */}
+            <div className="flex shrink-0 items-center gap-3">
+              <ThemeToggle className="h-9 w-9 rounded-full" />
               <Link
                 href={user ? "/dashboard" : "/login"}
-                className="flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-sm font-medium text-paper transition-colors hover:border-flame/50 hover:text-flame"
+                className="hidden items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-panel px-3.5 py-2 text-sm font-medium text-paper transition-colors hover:border-flame/50 hover:text-flame sm:inline-flex"
               >
-                <IconLayoutDashboard size={16} stroke={1.8} />
-                {user ? "Espace Client" : "Espace Client"}
+                Espace Client
               </Link>
               <Link
                 href="/contact?intent=call"
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-flame to-honey px-4 py-2 text-sm font-semibold text-night shadow-lg shadow-flame/25 transition-transform hover:scale-[1.03]"
+                className="hidden items-center gap-2 whitespace-nowrap rounded-xl bg-flame px-4 py-2 text-sm font-semibold text-[var(--on-accent)] shadow-sm shadow-orange-500/20 transition-colors hover:bg-honey sm:inline-flex"
               >
-                <IconCalendarPlus size={16} stroke={2} />
                 Réserver un appel
               </Link>
+              {/* Hamburger — tiroir mobile sous 1024px */}
+              <button
+                onClick={() => setOpen(!open)}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-panel text-mist transition-colors hover:border-flame/50 hover:text-flame lg:hidden"
+                aria-label="Menu"
+                aria-expanded={open}
+              >
+                {open ? <IconX size={20} /> : <IconMenu2 size={20} />}
+              </button>
             </div>
-
-            {/* Bouton mobile */}
-            <button
-              onClick={() => setOpen(!open)}
-              className="md:hidden rounded-lg p-2 text-mist hover:bg-white/5 hover:text-paper"
-              aria-label="Menu"
-            >
-              {open ? <IconX size={22} /> : <IconMenu2 size={22} />}
-            </button>
           </div>
         </div>
 
-        {/* Menu mobile */}
+        {/* Tiroir mobile — logo, thème et hamburger déjà visibles dans la barre */}
         <AnimatePresence>
           {open && (
             <motion.div
@@ -103,37 +98,38 @@ export function Navbar({ user }: NavbarProps) {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.22 }}
-              className="md:hidden overflow-hidden border-t border-line/60"
+              className="overflow-hidden border-t border-line/60 bg-panel shadow-xl lg:hidden"
             >
-              <div className="space-y-1 px-4 py-4">
+              <div className="space-y-1 px-6 py-4">
                 {LINKS.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "block rounded-lg px-3 py-2.5 text-sm font-medium",
+                      "block whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium",
                       pathname === link.href
-                        ? "bg-flame/10 text-flame"
-                        : "text-mist hover:bg-white/5 hover:text-paper"
+                        ? "nav-active text-flame"
+                        : "text-mist hover:bg-flame/5 hover:text-paper"
                     )}
                   >
                     {link.label}
                   </Link>
                 ))}
-                <div className="flex items-center gap-2 pt-3">
-                  <ThemeToggle className="h-11 w-11 rounded-xl" iconSize={18} />
+                {/* Actions visibles uniquement sur très petits écrans
+                    (< 640px) : au-delà, elles sont déjà dans la barre. */}
+                <div className="flex items-center gap-2 pt-3 sm:hidden">
                   <Link
                     href={user ? "/dashboard" : "/login"}
                     onClick={() => setOpen(false)}
-                    className="flex-1 rounded-xl border border-line bg-panel px-3 py-2.5 text-center text-sm font-medium text-paper"
+                    className="flex-1 whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2.5 text-center text-sm font-medium text-paper"
                   >
                     Espace Client
                   </Link>
                   <Link
                     href="/contact?intent=call"
                     onClick={() => setOpen(false)}
-                    className="flex-1 rounded-xl bg-gradient-to-r from-flame to-honey px-3 py-2.5 text-center text-sm font-semibold text-night"
+                    className="flex-1 whitespace-nowrap rounded-xl bg-flame px-3 py-2.5 text-center text-sm font-semibold text-[var(--on-accent)] shadow-sm shadow-orange-500/20"
                   >
                     Réserver un appel
                   </Link>

@@ -7,6 +7,7 @@ import {
   IconMapPin,
 } from "@tabler/icons-react";
 import { OWNER } from "@/lib/content";
+import { BrandMark, BrandWord } from "@/components/brand-logo";
 
 const FOOTER_LINKS = [
   {
@@ -46,10 +47,8 @@ export function Footer() {
           {/* Marque */}
           <div>
             <Link href="/" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-flame to-honey font-display text-sm font-bold text-night">
-                CK
-              </span>
-              <span className="font-display text-xl font-bold text-paper">Webgiverse</span>
+              <BrandMark className="h-10 w-10" />
+              <BrandWord className="text-xl" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
               Plateformes SaaS sur mesure, workflows d&apos;automatisation IA et assistants virtuels.
@@ -116,7 +115,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-mist">
-            © {new Date().getFullYear()} Webgiverse — Clément Kouton. Tous droits réservés.
+            © {new Date().getFullYear()} Clément Labs — Fondé par Clément Kouton. Tous droits réservés.
           </p>
           <p className="flex items-center gap-1.5 text-xs text-mist">
             <IconMapPin size={14} stroke={1.7} />

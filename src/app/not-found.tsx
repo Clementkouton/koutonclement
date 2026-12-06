@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="mt-4 font-display text-2xl font-bold text-paper">Page introuvable</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">
         Cette page n&apos;existe pas ou a été déplacée. Retournez à l&apos;accueil ou explorez les
-        projets et services de Webgiverse.
+        projets et services de Clément Labs.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link

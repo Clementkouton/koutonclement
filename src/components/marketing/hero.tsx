@@ -29,10 +29,10 @@ export function Hero() {
         <motion.div variants={container} initial="hidden" animate="show" className="max-w-4xl">
           {/* Badge animé */}
           <motion.div variants={item}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-green-400/30 bg-green-400/10 px-4 py-2 text-sm font-medium text-green-300">
-              <span className="h-2 w-2 rounded-full bg-green-400 pulse-dot" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-300">
+              <span className="h-2 w-2 rounded-full bg-green-500 pulse-dot dark:bg-green-400" />
               {OWNER.availability}
-              <IconSparkles size={16} stroke={1.8} className="text-green-300" />
+              <IconSparkles size={16} stroke={1.8} className="text-green-700 dark:text-green-300" />
             </span>
           </motion.div>
 
