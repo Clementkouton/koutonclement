@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Tailwind v4 : le mode sombre suit la classe `.dark` sur <html>
+   (pilotée par ThemeToggle + script anti-FOUC), pas prefers-color-scheme.
+   Toutes les variantes `dark:` de ce projet dépendent de cette directive. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
    WEBGIVEVERSE — Design system
    Vitrine : inspirée Folioxa (noir profond + orange flamme)
