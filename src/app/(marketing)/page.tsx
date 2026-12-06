@@ -57,8 +57,8 @@ export default function HomePage() {
           <Reveal>
             <SectionHeading
               eyebrow="Projets phares"
-              title="Des produits réels, des commits publics"
-              description="Chaque projet est une étude de cas complète : problème, architecture, stack et résultats. 460+ commits sur le seul Q4 2026."
+              title="Des plateformes SaaS et systèmes IA en production"
+              description="Découvrez nos architectures logicielles, solutions d'automatisation et produits numériques conçus pour la performance et la scalabilité."
             />
           </Reveal>
 
@@ -85,7 +85,7 @@ export default function HomePage() {
               href="/projects"
               className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-6 py-3 text-sm font-semibold text-paper transition-colors hover:border-flame/50 hover:text-flame"
             >
-              Voir tous les projets & l&apos;activité GitHub
+              Voir toutes les études de cas
               <IconArrowRight size={16} stroke={2} />
             </Link>
           </Reveal>
@@ -231,8 +231,8 @@ export default function HomePage() {
             <div className="relative overflow-hidden rounded-[2.5rem] border border-flame/25 bg-gradient-to-br from-flame/12 via-panel to-night px-8 py-16 text-center sm:px-16">
               <div className="hero-glow absolute inset-0" />
               <div className="relative">
-                <span className="inline-flex items-center gap-2 rounded-full border border-green-400/30 bg-green-400/10 px-4 py-2 text-sm font-medium text-green-300">
-                  <span className="h-2 w-2 rounded-full bg-green-400 pulse-dot" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-300">
+                  <span className="h-2 w-2 rounded-full bg-green-500 pulse-dot dark:bg-green-400" />
                   {OWNER.availability}
                 </span>
                 <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">

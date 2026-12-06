@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { ProjectsExplorer } from "@/components/marketing/projects-explorer";
-import { GithubActivity } from "@/components/marketing/github-activity";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
 
 export const metadata: Metadata = {
-  title: "Projets & Activité GitHub",
+  title: "Projets & Études de cas",
   description:
-    "Études de cas complètes : StageTrack, NexiRole, Ovyxora, FailleLab, Webgiverse Tools. 460+ commits publics sur le Q4 2026.",
+    "Études de cas complètes : StageTrack, NexiRole, Ovyxora, FailleLab, Webgiverse Tools. Des plateformes SaaS et systèmes IA en production.",
 };
 
 export default function ProjectsPage() {
@@ -16,13 +15,9 @@ export default function ProjectsPage() {
         <Reveal>
           <SectionHeading
             eyebrow="Réalisations"
-            title="Projets & Activité GitHub"
-            description="Des plateformes réelles utilisées par de vrais utilisateurs — et un historique de commits publics qui le prouve."
+            title="Des plateformes SaaS et systèmes IA en production"
+            description="Découvrez nos architectures logicielles, solutions d'automatisation et produits numériques conçus pour la performance et la scalabilité."
           />
-        </Reveal>
-
-        <Reveal className="mt-14">
-          <GithubActivity />
         </Reveal>
 
         <Reveal className="mt-24">

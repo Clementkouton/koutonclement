@@ -6,10 +6,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   WEBGIVEVERSE — Design system
-   Vitrine : inspirée Folioxa (noir profond + orange flamme)
+   CLÉMENT LABS — Design system (SaaS Premium / Fintech moderne)
+   Vitrine : façon Stripe & Linear (blanc perle, cartes flottantes,
+   bordures Slate 200, accents orange #F97316)
    Dashboard : inspiré Finexy (tokens clair/sombre commutables)
-   Authentification : inspirée Travel Connect (dégradés flamme)
    Thème global : classe `dark` (défaut) ou `light` sur <html>,
    pilotée par ThemeToggle + script anti-FOUC dans layout.tsx.
    ============================================================ */
@@ -17,8 +17,11 @@
 /* ---------- Tokens sémantiques globaux ----------
    dark (défaut)   : fond #0A0A0A · cartes #141414 · bordures #262626
                      texte #FFFFFF / #A3A3A3 · accent orange #F97316
-   light (AAA)     : fond #FFFFFF · cartes #F8FAFC · bordures nettes
-                     #0F172A / #CBD5E1 · texte #09090B · accent #EA580C */
+   light (premium) : fond app #F8FAFC (Slate 50) · cartes & sidebar
+                     #FFFFFF + ombre ultra-subtile · bordures #E2E8F0
+                     (Slate 200, 1px, jamais de noir) · titres #0F172A
+                     (Slate 900) · textes secondaires #475569 (Slate 600)
+                     · accent #F97316, actif sidebar #FFF7ED / #EA580C */
 :root,
 .dark {
   --bg-primary: #0a0a0a;
@@ -41,19 +44,19 @@
 }
 
 html.light {
-  --bg-primary: #ffffff;
-  --bg-card: #f8fafc;
-  --bg-card-2: #eef2f7;
-  --bg-inset: #f1f5f9;
-  --border-color: #0f172a;
-  --border-soft: #cbd5e1;
-  --text-primary: #09090b;
-  --text-secondary: #334155;
-  --accent: #ea580c;
-  --accent-2: #d97706;
-  --on-accent: #ffffff;
-  --glass: rgba(255, 255, 255, 0.82);
-  --dot-color: rgba(9, 9, 11, 0.16);
+  --bg-primary: #f8fafc;      /* Slate 50 — fond global de l'application */
+  --bg-card: #ffffff;         /* Sidebar, header et cartes : blanc pur */
+  --bg-card-2: #f8fafc;       /* Surfaces de survol / zones de saisie */
+  --bg-inset: #f1f5f9;        /* Slate 100 — footer, insets */
+  --border-color: #e2e8f0;    /* Slate 200 — bordures & séparateurs 1px */
+  --border-soft: #f1f5f9;     /* Slate 100 — lignes de séparation fines */
+  --text-primary: #0f172a;    /* Slate 900 — titres & chiffres clés */
+  --text-secondary: #475569;  /* Slate 600 — textes secondaires & labels */
+  --accent: #f97316;          /* Orange 500 — boutons primaires */
+  --accent-2: #ea580c;        /* Orange 600 — dégradés & liens */
+  --on-accent: #ffffff;       /* Texte blanc sur boutons primaires */
+  --glass: rgba(255, 255, 255, 0.85);
+  --dot-color: rgba(15, 23, 42, 0.07);
   --scroll-track: #f1f5f9;
   --scroll-thumb: #cbd5e1;
   --scroll-thumb-hover: #94a3b8;
@@ -61,7 +64,7 @@ html.light {
 }
 
 @theme {
-  /* Palette Folioxa — remappée sur les tokens globaux commutables :
+  /* Palette — remappée sur les tokens globaux commutables :
      toutes les utilités (bg-night, bg-panel, border-line, text-paper,
      text-mist, text-flame…) suivent automatiquement le thème actif. */
   --color-night: var(--bg-primary);
@@ -90,8 +93,10 @@ html.light {
   --db-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 }
 
+/* Ombre ultra-subtile des cartes en mode clair — séparation douce,
+   jamais de contour noir ni d'ombre marquée. */
 html.light .dash {
-  --db-shadow: 0 8px 30px rgba(9, 9, 11, 0.08);
+  --db-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
 }
 
 @layer utilities {
@@ -140,6 +145,37 @@ body {
   background: var(--scroll-thumb-hover);
 }
 
+/* ---------- Navigation active (navbar & sidebar) ----------
+   Dark : voile orange subtil. Light : fond #FFF7ED (Orange 50),
+   texte #EA580C (Orange 600), point indicateur #F97316 —
+   sans contour noir, style SaaS premium. */
+.nav-active {
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+html.light .nav-active {
+  background-color: #fff7ed;
+  color: #ea580c;
+}
+
+/* ---------- Champs de formulaire du dashboard ----------
+   Light : fond blanc ou Slate 100, bordure Slate 300 (#CBD5E1),
+   anneau de focus orange doux (ring-orange-500/20).
+   Dark : tokens existants, focus orange unifié. */
+.dash input:focus-visible,
+.dash textarea:focus-visible,
+.dash select:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  outline: none;
+}
+
+html.light .dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+html.light .dash textarea,
+html.light .dash select {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+}
+
 /* ---------- Effets marketing ---------- */
 .glass-nav {
   background: var(--glass);
@@ -176,6 +212,13 @@ body {
   transform: translateY(-3px);
 }
 
+/* Light : l'élévation au survol reste douce, jamais sombre. */
+html.light .glow-card:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 16px 40px -16px rgba(15, 23, 42, 0.12);
+}
+
 @keyframes marquee-x {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -199,8 +242,8 @@ body {
 /* ---------- Toasts sonner adaptés au thème clair ---------- */
 html.light [data-sonner-toast] {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #09090b !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 /* ---------- Impression des factures ---------- */

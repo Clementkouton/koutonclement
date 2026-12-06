@@ -17,7 +17,7 @@ import { Reveal, SectionHeading } from "@/components/marketing/reveal";
 export const metadata: Metadata = {
   title: "À propos",
   description:
-    "Clément Kouton — ingénieur génie logiciel, Master 2 GL à l'IFRI, diplômé de l'INSTI Lokossa, fondateur de Webgiverse. IA & automatisation, génie logiciel, design produit.",
+    "Clément Kouton — ingénieur génie logiciel, Master 2 GL à l'IFRI, diplômé de l'INSTI Lokossa, fondateur de Clément Labs. IA & automatisation, génie logiciel, design produit.",
 };
 
 const SKILL_ICONS = [IconRobot, IconCode, IconPalette];
@@ -41,7 +41,7 @@ export default function AboutPage() {
                 Je suis <strong className="text-paper">Clément Kouton</strong>, ingénieur génie
                 logiciel, actuellement en <strong className="text-paper">Master 2 Génie Logiciel
                 à l&apos;IFRI</strong> (Institut de Formation et de Recherche en Informatique) et
-                fondateur de <strong className="text-paper">Webgiverse</strong>.
+                fondateur de <strong className="text-paper">Clément Labs</strong>.
               </p>
               <p>
                 Ma conviction : la plupart des entreprises ne manquent pas de clients — elles
@@ -124,7 +124,7 @@ export default function AboutPage() {
                 <div className="mt-8 grid grid-cols-3 gap-3 border-t border-line pt-6">
                   {[
                     { value: "25+", label: "dépôts publics" },
-                    { value: "460+", label: "commits / Q4" },
+                    { value: "5", label: "produits en production" },
                     { value: "24h", label: "délai de réponse" },
                   ].map((s) => (
                     <div key={s.label} className="text-center">
@@ -143,7 +143,7 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeading
               eyebrow="Parcours"
-              title="De l'INSTI Lokossa à Webgiverse"
+              title="De l'INSTI Lokossa à Clément Labs"
               description="Un chemin construit entre la formation académique d'ingénieur et l'exigence des projets clients réels."
             />
           </Reveal>
