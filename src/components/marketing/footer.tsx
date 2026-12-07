@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   IconBrandGithub,
   IconBrandLinkedin,
@@ -8,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import { OWNER } from "@/lib/content";
 import { BrandMark, BrandWord } from "@/components/brand-logo";
+import { cn } from "@/lib/utils";
 
 const FOOTER_LINKS = [
   {
@@ -39,7 +43,20 @@ const FOOTER_LINKS = [
   },
 ];
 
+/**
+ * Le lien correspondant à la page courante est mis en évidence dans le
+ * pied de page (y compris pour les routes imbriquées : /projects/[slug],
+ * /services#ancre, /contact?project=…).
+ */
+function isActiveLink(pathname: string, href: string) {
+  const base = href.split("#")[0].split("?")[0];
+  if (base === "/") return pathname === "/";
+  return pathname.startsWith(base);
+}
+
 export function Footer() {
+  const pathname = usePathname();
+
   return (
     <footer className="border-t border-line bg-coal">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
@@ -98,16 +115,31 @@ export function Footer() {
                 {section.title}
               </h3>
               <ul className="mt-4 space-y-2.5">
-                {section.links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-mist transition-colors hover:text-flame"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {section.links.map((link) => {
+                  const active = isActiveLink(pathname, link.href);
+                  return (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 text-sm transition-colors",
+                          active
+                            ? "font-medium text-flame"
+                            : "text-mist hover:text-flame"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-1.5 w-1.5 rounded-full transition-colors",
+                            active ? "bg-flame" : "bg-transparent"
+                          )}
+                        />
+                        {link.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

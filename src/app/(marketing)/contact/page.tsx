@@ -8,7 +8,7 @@ import {
   IconClock,
   IconCalendarEvent,
 } from "@tabler/icons-react";
-import { OWNER } from "@/lib/content";
+import { OWNER, PROJECTS } from "@/lib/content";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
 
@@ -27,15 +27,22 @@ const AVAILABILITY_SLOTS = [
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ intent?: string }>;
+  searchParams: Promise<{ intent?: string; project?: string }>;
 }) {
-  const { intent } = await searchParams;
+  const { intent, project } = await searchParams;
   const defaultType =
     intent === "devis"
       ? "Développement SaaS"
       : intent === "project"
         ? "Automatisation & IA"
         : undefined;
+
+  // Arrivée depuis un bouton « Demander une démo privée » d'une fiche projet :
+  // le message est prérempli avec la plateforme concernée.
+  const projectEntry = project ? PROJECTS.find((p) => p.slug === project) : undefined;
+  const defaultMessage = projectEntry
+    ? `Bonjour, je souhaite une démo privée de ${projectEntry.title}. Pouvez-vous me présenter la plateforme et ses fonctionnalités ?`
+    : undefined;
 
   return (
     <div className="pt-32 pb-24">
@@ -52,7 +59,7 @@ export default async function ContactPage({
           {/* Formulaire */}
           <Reveal>
             <div className="rounded-3xl border border-line bg-panel p-8 sm:p-10">
-              <ContactForm defaultType={defaultType} />
+              <ContactForm defaultType={defaultType} defaultMessage={defaultMessage} />
             </div>
           </Reveal>
 

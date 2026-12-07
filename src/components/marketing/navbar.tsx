@@ -44,7 +44,9 @@ export function Navbar({ user }: NavbarProps) {
             {/* Liens centraux — une seule ligne, fluides et aérés */}
             <div className="hidden items-center gap-7 text-sm font-medium lg:flex">
               {LINKS.map((link) => {
-                const active = pathname === link.href;
+                // Route imbriquée incluse : /projects/stagetrack active « Projets ».
+                const active =
+                  link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
                 return (
                   <Link
                     key={link.href}
@@ -108,7 +110,7 @@ export function Navbar({ user }: NavbarProps) {
                     onClick={() => setOpen(false)}
                     className={cn(
                       "block whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium",
-                      pathname === link.href
+                      (link.href === "/" ? pathname === "/" : pathname.startsWith(link.href))
                         ? "nav-active text-flame"
                         : "text-mist hover:bg-flame/5 hover:text-paper"
                     )}

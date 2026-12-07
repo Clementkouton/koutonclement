@@ -132,7 +132,7 @@ export default async function ProjectCasePage({ params }: Props) {
                 {project.architecture.map((line, i) => (
                   <li key={i} className="flex gap-3.5 text-sm leading-relaxed text-mist">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-flame/10 font-mono text-[11px] font-bold text-flame">
-                      {String(i + 1).padStart(2, "00") && String(i + 1).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "0")}
                     </span>
                     {line}
                   </li>

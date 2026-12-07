@@ -22,9 +22,11 @@ const BUDGETS = [
 
 interface ContactFormProps {
   defaultType?: string;
+  /** Message prérempli (ex. demande de démo privée depuis une fiche projet). */
+  defaultMessage?: string;
 }
 
-export function ContactForm({ defaultType }: ContactFormProps) {
+export function ContactForm({ defaultType, defaultMessage }: ContactFormProps) {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -32,7 +34,7 @@ export function ContactForm({ defaultType }: ContactFormProps) {
     whatsapp: "",
     projectType: defaultType && PROJECT_TYPES.includes(defaultType) ? defaultType : "",
     budget: "",
-    message: "",
+    message: defaultMessage ?? "",
   });
 
   const set = (key: keyof typeof form) => (
