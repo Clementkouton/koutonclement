@@ -60,7 +60,7 @@ export default async function ActivityPage({
       </div>
 
       {/* Journal */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+      <div className="ds-shadow overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
         {activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <IconBrain size={36} stroke={1.4} className="text-[var(--db-muted)]" />

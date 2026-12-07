@@ -79,7 +79,7 @@ export function WalletsView({ user, initialPlan = null, paymentCallback = false 
           <div className="relative flex items-start justify-between">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-white/50">
-                Forfait Webgiverse
+                Forfait Clément Labs
               </p>
               <p className="mt-2 font-display text-lg font-bold">{planLabel}</p>
               <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-flame/20 px-3 py-1 text-[11px] font-semibold text-flame">
@@ -111,7 +111,7 @@ export function WalletsView({ user, initialPlan = null, paymentCallback = false 
         </motion.div>
 
         {/* Jauge de crédits */}
-        <div className="rounded-3xl border border-[var(--db-border)] bg-[var(--db-surface)] p-7">
+        <div className="ds-shadow rounded-3xl border border-[var(--db-border)] bg-[var(--db-surface)] p-7">
           <h3 className="font-display font-semibold text-[var(--db-text)]">
             Consommation des crédits IA
           </h3>
@@ -147,7 +147,7 @@ export function WalletsView({ user, initialPlan = null, paymentCallback = false 
       )}
 
       {/* Info paiements */}
-      <div className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
+      <div className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
         <h3 className="font-display font-semibold text-[var(--db-text)]">Moyens de paiement</h3>
         <div className="mt-4 grid gap-4 text-sm text-[var(--db-muted)] sm:grid-cols-3">
           <div className="rounded-xl bg-[var(--db-bg)] p-4">

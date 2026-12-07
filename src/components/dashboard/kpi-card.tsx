@@ -19,7 +19,7 @@ export function KpiCard({ icon, label, value, delta, deltaTone = "up", delay = 0
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay }}
-      className="group relative overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5 transition-colors hover:border-flame/40"
+      className="ds-shadow group relative overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5 transition-colors hover:border-flame/40"
     >
       <div className="flex items-start justify-between">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-flame/12 text-flame">

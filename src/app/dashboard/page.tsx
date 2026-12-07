@@ -63,7 +63,7 @@ export default async function DashboardOverviewPage() {
   return (
     <div className="space-y-6">
       {/* Bandeau de bienvenue */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--db-border)] bg-gradient-to-r from-flame/12 via-[var(--db-surface)] to-[var(--db-surface)] p-6">
+      <div className="ds-shadow relative overflow-hidden rounded-2xl border border-[var(--db-border)] bg-gradient-to-r from-flame/12 via-[var(--db-surface)] to-[var(--db-surface)] p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-[var(--db-text)]">
@@ -120,7 +120,7 @@ export default async function DashboardOverviewPage() {
 
       {/* Graphiques */}
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <div className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
+        <div className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="font-display font-semibold text-[var(--db-text)]">
@@ -134,7 +134,7 @@ export default async function DashboardOverviewPage() {
           <AreaChart data={chartData} />
         </div>
 
-        <div className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
+        <div className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
           <h3 className="font-display font-semibold text-[var(--db-text)]">
             Répartition par canal
           </h3>
@@ -146,7 +146,7 @@ export default async function DashboardOverviewPage() {
       </div>
 
       {/* Tableau des automatisations récentes */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+      <div className="ds-shadow overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
         <div className="flex items-center justify-between border-b border-[var(--db-border)] px-6 py-4">
           <h3 className="font-display font-semibold text-[var(--db-text)]">
             Automatisations récentes

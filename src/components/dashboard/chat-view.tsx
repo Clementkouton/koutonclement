@@ -64,14 +64,14 @@ export function ChatView({ messages, clientName }: ChatViewProps) {
     });
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-11rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
-      {/* En-tête conversation */}
-      <div className="flex items-center gap-3 border-b border-[var(--db-border)] px-6 py-4">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-flame to-honey font-display text-sm font-bold text-night">
+    <div className="ds-shadow mx-auto flex h-[calc(100vh-11rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+      {/* En-tête conversation — séparé par une fine ligne */}
+      <div className="flex items-center gap-3 border-b border-[var(--border-soft)] px-6 py-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-flame to-honey font-display text-sm font-bold text-[var(--on-accent)]">
           {initials("Clément Kouton")}
         </span>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-[var(--db-text)]">Clément Kouton — Webgiverse</p>
+          <p className="text-sm font-semibold text-[var(--db-text)]">Clément Kouton — Clément Labs</p>
           <p className="flex items-center gap-1.5 text-xs text-[var(--db-muted)]">
             <span className="h-1.5 w-1.5 rounded-full bg-green-400 pulse-dot" />
             En ligne — suit vos livrables et ajustements
@@ -106,7 +106,7 @@ export function ChatView({ messages, clientName }: ChatViewProps) {
                 className={cn(
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-[11px] font-bold",
                   isAdmin
-                    ? "bg-gradient-to-br from-flame to-honey text-night"
+                    ? "bg-gradient-to-br from-flame to-honey text-[var(--on-accent)]"
                     : "bg-[var(--db-surface-2)] text-[var(--db-muted)]"
                 )}
               >
@@ -133,18 +133,18 @@ export function ChatView({ messages, clientName }: ChatViewProps) {
         <div ref={bottomRef} />
       </div>
 
-      {/* Saisie */}
-      <form onSubmit={send} className="flex items-center gap-3 border-t border-[var(--db-border)] px-5 py-4">
+      {/* Saisie — zone moderne sur fond de surface secondaire */}
+      <form onSubmit={send} className="flex items-center gap-3 border-t border-[var(--border-soft)] bg-[var(--db-surface-2)] px-5 py-4">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Écrire un message à Clément…"
-          className="h-11 flex-1 rounded-xl border border-[var(--db-border)] bg-[var(--db-bg)] px-4 text-sm text-[var(--db-text)] placeholder:text-[var(--db-muted)] focus:border-flame/60 focus:outline-none"
+          className="h-11 flex-1 rounded-xl border border-[var(--db-border)] bg-[var(--db-surface)] px-4 text-sm text-[var(--db-text)] placeholder:text-[var(--db-muted)] focus:border-flame/60 focus:outline-none"
         />
         <button
           type="submit"
           disabled={isSending || !draft.trim()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-flame to-honey text-night transition-transform hover:scale-105 disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-flame to-honey text-[var(--on-accent)] transition-transform hover:scale-105 disabled:opacity-50"
           aria-label="Envoyer"
         >
           <AnimatePresence mode="wait" initial={false}>
