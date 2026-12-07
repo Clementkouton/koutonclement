@@ -361,7 +361,7 @@ export function AdminView({ data }: { data: AdminData }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-bold text-[var(--db-text)]">
-            Administration Webgiverse
+            Administration Clément Labs
           </h2>
           <p className="mt-1 text-sm text-[var(--db-muted)]">
             Messages reçus, clients, facturation et avancement des projets — accessibles au rôle
@@ -472,7 +472,7 @@ export function AdminView({ data }: { data: AdminData }) {
       {tab === "clients" && (
         <div className="grid gap-4 md:grid-cols-2">
           {data.clients.map((client) => (
-            <div key={client.id} className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
+            <div key={client.id} className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-medium text-[var(--db-text)]">{client.name}</p>
@@ -554,7 +554,7 @@ export function AdminView({ data }: { data: AdminData }) {
       {tab === "projects" && (
         <div className="space-y-4">
           {data.projects.map((project) => (
-            <div key={project.id} className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
+            <div key={project.id} className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-medium text-[var(--db-text)]">{project.name}</p>
@@ -588,7 +588,7 @@ export function AdminView({ data }: { data: AdminData }) {
 
       {/* Devis */}
       {tab === "quotes" && (
-        <div className="overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+        <div className="ds-shadow overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-sm">
               <thead>
@@ -633,7 +633,7 @@ export function AdminView({ data }: { data: AdminData }) {
       {/* Factures & liens de paiement SasPay (scénario 3) */}
       {tab === "invoices" && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
+          <div className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-5">
             <p className="text-sm text-[var(--db-muted)]">
               Générez un <strong className="text-[var(--db-text)]">lien de paiement SasPay</strong> (page hébergée
               multi-moyens : Mobile Money, carte, crypto) pour une facture en attente. Le client paie le lien, le
@@ -641,7 +641,7 @@ export function AdminView({ data }: { data: AdminData }) {
               jamais la simple redirection du navigateur.
             </p>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+          <div className="ds-shadow overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
