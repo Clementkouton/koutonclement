@@ -51,7 +51,7 @@ export async function resolveProduct(
     if (!invoice) return null;
     return {
       amount: invoice.amount,
-      // Les factures Webgiverse sont libellées en FCFA = XOF.
+      // Les factures Clément Labs sont libellées en FCFA = XOF.
       currency: invoice.currency === "FCFA" ? "XOF" : invoice.currency,
       label: `Facture ${invoice.number} — ${invoice.title}`,
     };

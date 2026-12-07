@@ -333,7 +333,7 @@ export const saspay = {
 
   /**
    * Session de checkout hébergée. ⚠️ Idempotency-Key NON supportée par
-   * SasPay sur cet endpoint — la déduplication est faite côté Webgiverse.
+   * SasPay sur cet endpoint — la déduplication est faite côté Clément Labs.
    */
   async createCheckoutSession(request: CheckoutSessionRequest): Promise<CheckoutSessionResponse> {
     return saspayRequest<CheckoutSessionResponse>("/checkout-sessions/", { method: "POST", body: request });

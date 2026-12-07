@@ -1,10 +1,10 @@
 // ============================================================
-// WEBGIVEVERSE — Contenu marketing centralisé
+// CLÉMENT LABS — Contenu marketing centralisé
 // ============================================================
 
 export const OWNER = {
   name: "Clément Kouton",
-  brand: "Webgiverse",
+  brand: "Clément Labs",
   initials: "CK",
   title: "Ingénieur Génie Logiciel (Master 2 GL à l'IFRI)",
   subtitle: "Développeur d'Automatisation IA & Assistants Virtuels",
@@ -40,7 +40,7 @@ export interface ProjectCase {
   tagline: string;
   category: ProjectCategory;
   year: string;
-  commits: string;
+  status: string;
   featured: boolean;
   stack: string[];
   summary: string;
@@ -63,7 +63,7 @@ export const PROJECTS: ProjectCase[] = [
     tagline: "Plateforme gratuite de gestion des stages académiques",
     category: "SaaS & Web",
     year: "2026",
-    commits: "158 commits cumulés",
+    status: "En production",
     featured: true,
     stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL (Neon)", "Tailwind CSS"],
     summary:
@@ -84,7 +84,7 @@ export const PROJECTS: ProjectCase[] = [
       { title: "Espace entreprise", description: "Onboarding simple des structures d'accueil, sans compte complexe à gérer." },
     ],
     metrics: [
-      { value: "158", label: "commits cumulés" },
+      { value: "148", label: "étudiants accompagnés" },
       { value: "2", label: "applications livrées" },
       { value: "4", label: "rôles utilisateurs" },
       { value: "100%", label: "gratuit pour les écoles" },
@@ -107,7 +107,7 @@ export const PROJECTS: ProjectCase[] = [
     tagline: "Plateforme SaaS IA de recherche d'emploi intelligente",
     category: "Automatisation & IA",
     year: "2026",
-    commits: "85 commits",
+    status: "En production",
     featured: true,
     stack: ["Next.js", "React 19", "TypeScript", "APIs OpenAI / Groq", "Prisma", "PostgreSQL"],
     summary:
@@ -128,7 +128,7 @@ export const PROJECTS: ProjectCase[] = [
       { title: "Suivi de candidatures", description: "Kanban des candidatures envoyées, relances et entretiens planifiés." },
     ],
     metrics: [
-      { value: "85", label: "commits" },
+      { value: "100%", label: "documents générés par IA" },
       { value: "< 30 s", label: "CV + lettre générés" },
       { value: "3", label: "modèles de CV" },
       { value: "92%", label: "précision du matching visé" },
@@ -148,7 +148,7 @@ export const PROJECTS: ProjectCase[] = [
     tagline: "SaaS tout-en-un : gestion, recrutement, finance & réservation",
     category: "SaaS & Web",
     year: "2026",
-    commits: "28 commits",
+    status: "Développement actif",
     featured: true,
     stack: ["Next.js 16", "Neon PostgreSQL", "Prisma", "TypeScript", "Tailwind CSS"],
     summary:
@@ -169,10 +169,10 @@ export const PROJECTS: ProjectCase[] = [
       { title: "Réservation partagée", description: "Calendrier d'équipe avec conflits détectés en temps réel." },
     ],
     metrics: [
-      { value: "28", label: "commits" },
       { value: "4", label: "modules métiers" },
-      { value: "0", label: "cold start (Neon)" },
       { value: "1", label: "seule plateforme" },
+      { value: "0", label: "double saisie" },
+      { value: "0", label: "cold start (Neon)" },
     ],
     repos: [{ name: "Clementkouton/ovyxora", url: "https://github.com/Clementkouton/ovyxora" }],
     accent: "#a78bfa",
@@ -189,7 +189,7 @@ export const PROJECTS: ProjectCase[] = [
     tagline: "Apprentissage & audit de sécurité des applications web",
     category: "Outils & Infrastructure",
     year: "2026",
-    commits: "53 commits",
+    status: "Bêta ouverte",
     featured: true,
     stack: ["Next.js", "TypeScript", "Labs vulnérables isolés", "OWASP Top 10"],
     summary:
@@ -210,9 +210,9 @@ export const PROJECTS: ProjectCase[] = [
       { title: "Rapports d'audit", description: "Un document professionnel qui transforme chaque exercice en leçon de remédiation." },
     ],
     metrics: [
-      { value: "53", label: "commits" },
       { value: "10+", label: "catégories de failles" },
       { value: "3", label: "niveaux de difficulté" },
+      { value: "24/7", label: "labs accessibles" },
       { value: "0", label: "risque (labs isolés)" },
     ],
     repos: [{ name: "Clementkouton/faillelab", url: "https://github.com/Clementkouton/faillelab" }],
@@ -230,7 +230,7 @@ export const PROJECTS: ProjectCase[] = [
     tagline: "Suite d'outils de productivité 100 % navigateur",
     category: "Outils & Infrastructure",
     year: "2026",
-    commits: "217 commits cumulés",
+    status: "En production",
     featured: false,
     stack: ["TypeScript", "WebAssembly", "Web Workers", "PWA", "Vercel Edge"],
     summary:
@@ -251,8 +251,8 @@ export const PROJECTS: ProjectCase[] = [
       { title: "PWA installable", description: "Les outils s'installent comme des applications et fonctionnent hors ligne." },
     ],
     metrics: [
-      { value: "217", label: "commits cumulés" },
       { value: "12+", label: "outils disponibles" },
+      { value: "100%", label: "traitement local" },
       { value: "0", label: "donnée envoyée" },
       { value: "∞", label: "taille max (locale)" },
     ],
@@ -269,39 +269,6 @@ export const PROJECTS: ProjectCase[] = [
     ],
   },
 ];
-
-export const GITHUB_ACTIVITY = {
-  title: "Activité Open-Source & Commits récents",
-  highlight: "460+ commits sur Q4 2026",
-  description:
-    "La vélocité de développement en public : dépôts réels, commits réels, mesure de la cadence d'ingénierie d'octobre à décembre 2026.",
-  months: [
-    {
-      label: "Décembre 2026",
-      repos: [
-        { name: "Clementkouton/stagetrack", commits: 84, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/faillelab", commits: 53, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/stagetrack-admin", commits: 50, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/ovyxora", commits: 28, lang: "TypeScript", langColor: "#3178c6" },
-      ],
-    },
-    {
-      label: "Novembre 2026",
-      repos: [
-        { name: "Clementkouton/webgiverse-tools", commits: 122, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/nexirole", commits: 85, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/stagetrack", commits: 24, lang: "TypeScript", langColor: "#3178c6" },
-        { name: "Clementkouton/webgiverse-drop", commits: 7, lang: "JavaScript", langColor: "#f1e05a" },
-      ],
-    },
-    {
-      label: "Octobre 2026",
-      repos: [
-        { name: "Clementkouton/webgiverse-tools", commits: 88, lang: "TypeScript", langColor: "#3178c6" },
-      ],
-    },
-  ],
-};
 
 export const SERVICE_POLES = [
   {
@@ -434,7 +401,7 @@ export const TESTIMONIALS = [
     name: "Marc Adjovi",
     role: "Fondateur · BoutinBJ",
     quote:
-      "Les workflows construits par Webgiverse nous font gagner environ 12 heures par semaine. Le retour sur investissement a été atteint en deux mois. C'est simple : ça marche.",
+      "Les workflows construits par Clément Labs nous font gagner environ 12 heures par semaine. Le retour sur investissement a été atteint en deux mois. C'est simple : ça marche.",
   },
   {
     name: "Dr. Félix Houngbédji",
@@ -510,9 +477,9 @@ export const ABOUT_TIMELINE = [
   },
   {
     year: "2025",
-    title: "Fondation de Webgiverse",
+    title: "Fondation de Clément Labs",
     description:
-      "Création de la marque Webgiverse pour regrouper les activités : automatisation IA, assistants virtuels, SaaS sur mesure et design UI/UX. Premiers clients récurrents avec portail de suivi dédié.",
+      "Création de la marque Clément Labs pour regrouper les activités : automatisation IA, assistants virtuels, SaaS sur mesure et design UI/UX. Premiers clients récurrents avec portail de suivi dédié.",
   },
   {
     year: "Aujourd'hui",
