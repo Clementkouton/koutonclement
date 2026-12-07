@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import {
   IconArrowLeft,
   IconArrowUpRight,
-  IconBrandGithub,
   IconTarget,
   IconLayout2,
   IconBolt,
@@ -133,7 +132,7 @@ export default async function ProjectCasePage({ params }: Props) {
                 {project.architecture.map((line, i) => (
                   <li key={i} className="flex gap-3.5 text-sm leading-relaxed text-mist">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-flame/10 font-mono text-[11px] font-bold text-flame">
-                      {String(i + 1).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "00") && String(i + 1).padStart(2, "0")}
                     </span>
                     {line}
                   </li>
@@ -163,39 +162,46 @@ export default async function ProjectCasePage({ params }: Props) {
           </div>
         </Reveal>
 
-        {/* Démo / Repos */}
+        {/* Accès à la plateforme en production */}
         <Reveal className="mt-10">
           <div className="rounded-3xl border border-flame/25 bg-gradient-to-br from-flame/8 via-panel to-night p-8">
-            <h2 className="font-display text-xl font-bold text-paper">Démo & Code source</h2>
+            <h2 className="font-display text-xl font-bold text-paper">Accéder à la plateforme</h2>
             <p className="mt-2 text-sm text-mist">
-              Le code de ce projet est public — audit libre de l&apos;architecture et de la qualité
-              d&apos;ingénierie.
+              Cette application est déployée et accessible en ligne — testez-la directement en
+              production, sur vos cas d&apos;usage réels.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              {project.repos.map((repo) => (
-                <a
-                  key={repo.name}
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-night px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:border-flame/50 hover:text-flame"
-                >
-                  <IconBrandGithub size={16} stroke={1.8} />
-                  {repo.name}
-                  <IconExternalLink size={13} stroke={1.8} className="text-mist" />
-                </a>
-              ))}
-              {project.liveUrl && (
+              {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-flame to-honey px-5 py-2.5 text-sm font-semibold text-night transition-transform hover:scale-[1.03]"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-flame to-honey px-6 py-3 text-sm font-semibold text-night shadow-lg shadow-flame/25 transition-transform hover:scale-[1.03]"
                 >
-                  Voir la démo live
-                  <IconArrowUpRight size={15} stroke={2} />
+                  {project.liveLabel ?? "Visiter la plateforme"}
+                  <IconExternalLink size={16} stroke={2} />
                 </a>
+              ) : (
+                <Link
+                  href={`/contact?project=${project.slug}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-flame to-honey px-6 py-3 text-sm font-semibold text-night shadow-lg shadow-flame/25 transition-transform hover:scale-[1.03]"
+                >
+                  Demander une démo privée
+                  <IconArrowUpRight size={16} stroke={2} />
+                </Link>
               )}
+              {project.liveApps?.map((app) => (
+                <a
+                  key={app.name}
+                  href={app.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-night px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:border-flame/50 hover:text-flame"
+                >
+                  {app.name}
+                  <IconExternalLink size={13} stroke={1.8} className="text-mist" />
+                </a>
+              ))}
             </div>
           </div>
         </Reveal>

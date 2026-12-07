@@ -48,9 +48,13 @@ export interface ProjectCase {
   architecture: string[];
   features: { title: string; description: string }[];
   metrics: { value: string; label: string }[];
-  repos: { name: string; url: string }[];
+  /** URL de la plateforme en production — les visiteurs ne sont jamais
+   *  redirigés vers un dépôt de code source GitHub. */
+  liveUrl: string;
+  /** Libellé personnalisé du bouton principal (défaut : « Visiter la plateforme »). */
   liveLabel?: string;
-  liveUrl?: string;
+  /** Applications annexes également en production (ex. StageTrack Admin, Webgiverse Drop). */
+  liveApps?: { name: string; url: string }[];
   accent: string; // couleur d'accent du mockup
   mockupTitle: string;
   mockupRows: { label: string; value: string; tone: "ok" | "warn" | "info" }[];
@@ -89,10 +93,7 @@ export const PROJECTS: ProjectCase[] = [
       { value: "4", label: "rôles utilisateurs" },
       { value: "100%", label: "gratuit pour les écoles" },
     ],
-    repos: [
-      { name: "Clementkouton/stagetrack", url: "https://github.com/Clementkouton/stagetrack" },
-      { name: "Clementkouton/stagetrack-admin", url: "https://github.com/Clementkouton/stagetrack-admin" },
-    ],
+    liveUrl: "https://stagetrack.insti.vercel.app",
     accent: "#38bdf8",
     mockupTitle: "stagetrack — Tableau de bord coordonnateur",
     mockupRows: [
@@ -133,7 +134,7 @@ export const PROJECTS: ProjectCase[] = [
       { value: "3", label: "modèles de CV" },
       { value: "92%", label: "précision du matching visé" },
     ],
-    repos: [{ name: "Clementkouton/nexirole", url: "https://github.com/Clementkouton/nexirole" }],
+    liveUrl: "https://nexirole.vercel.app",
     accent: "#f97316",
     mockupTitle: "nexirole — Correspondance d'offres",
     mockupRows: [
@@ -174,7 +175,7 @@ export const PROJECTS: ProjectCase[] = [
       { value: "0", label: "double saisie" },
       { value: "0", label: "cold start (Neon)" },
     ],
-    repos: [{ name: "Clementkouton/ovyxora", url: "https://github.com/Clementkouton/ovyxora" }],
+    liveUrl: "https://ovyxora.vercel.app",
     accent: "#a78bfa",
     mockupTitle: "ovyxora — Console entreprise",
     mockupRows: [
@@ -215,7 +216,7 @@ export const PROJECTS: ProjectCase[] = [
       { value: "24/7", label: "labs accessibles" },
       { value: "0", label: "risque (labs isolés)" },
     ],
-    repos: [{ name: "Clementkouton/faillelab", url: "https://github.com/Clementkouton/faillelab" }],
+    liveUrl: "https://faillelab.vercel.app",
     accent: "#f43f5e",
     mockupTitle: "faillelab — Défi en cours",
     mockupRows: [
@@ -256,10 +257,8 @@ export const PROJECTS: ProjectCase[] = [
       { value: "0", label: "donnée envoyée" },
       { value: "∞", label: "taille max (locale)" },
     ],
-    repos: [
-      { name: "Clementkouton/webgiverse-tools", url: "https://github.com/Clementkouton/webgiverse-tools" },
-      { name: "Clementkouton/webgiverse-drop", url: "https://github.com/Clementkouton/webgiverse-drop" },
-    ],
+    liveUrl: "https://webgiverse-tools.vercel.app",
+    liveApps: [{ name: "Webgiverse Drop", url: "https://webgiverse-drop.vercel.app" }],
     accent: "#22d3ee",
     mockupTitle: "webgiverse-tools — Compression locale",
     mockupRows: [
