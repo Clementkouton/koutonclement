@@ -53,7 +53,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
+    <div className="ds-shadow rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)] p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-flame/12 text-flame">
           {icon}
@@ -217,7 +217,7 @@ export function SettingsView({ user, apiKeys }: SettingsViewProps) {
       <Section
         icon={<IconKey size={20} stroke={1.8} />}
         title="Clés API & Webhooks"
-        description="Utilisez ces clés pour connecter vos propres outils aux workflows Webgiverse."
+        description="Utilisez ces clés pour connecter vos propres outils aux workflows Clément Labs."
       >
         {/* Nouvelle clé révélée */}
         <AnimatePresence>

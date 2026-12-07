@@ -70,7 +70,7 @@ export function InvoicesView({ invoices, client, paymentCallback = false }: Invo
 <style>body{font-family:Arial,sans-serif;color:#111;padding:40px;max-width:800px;margin:auto}h1{color:#f97316}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border-bottom:1px solid #ddd;padding:10px}th{text-align:left;background:#fafafa}</style>
 </head><body>
 <h1>Facture ${invoice.number}</h1>
-<p><strong>Webgiverse — Clément Kouton</strong><br/>Abomey-Calavi, Bénin · contact@webgiverse.bj</p>
+<p><strong>Clément Labs — Clément Kouton</strong><br/>Abomey-Calavi, Bénin · contact@webgiverse.bj</p>
 <p><strong>Client :</strong> ${client.name}${client.company ? ` — ${client.company}` : ""}<br/>${client.email}</p>
 <p><strong>Objet :</strong> ${invoice.title}<br/><strong>Émise le :</strong> ${formatShortDate(invoice.createdAt)}${invoice.dueDate ? ` · <strong>Échéance :</strong> ${formatShortDate(invoice.dueDate)}` : ""}</p>
 <table><thead><tr><th>Description</th><th style="text-align:center">Qté</th><th style="text-align:right">Prix unitaire</th><th style="text-align:right">Total</th></tr></thead><tbody>${rows}</tbody></table>
@@ -115,7 +115,7 @@ export function InvoicesView({ invoices, client, paymentCallback = false }: Invo
       </div>
 
       {/* Liste */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
+      <div className="ds-shadow overflow-hidden rounded-2xl border border-[var(--db-border)] bg-[var(--db-surface)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
@@ -250,7 +250,7 @@ export function InvoicesView({ invoices, client, paymentCallback = false }: Invo
                         CK
                       </span>
                       <div>
-                        <p className="font-display text-lg font-bold">Webgiverse</p>
+                        <p className="font-display text-lg font-bold">Clément Labs</p>
                         <p className="text-xs text-neutral-500">Clément Kouton — Abomey-Calavi, Bénin</p>
                         <p className="text-xs text-neutral-500">contact@webgiverse.bj</p>
                       </div>
@@ -343,7 +343,7 @@ export function InvoicesView({ invoices, client, paymentCallback = false }: Invo
                   )}
 
                   <p className="mt-8 border-t border-neutral-200 pt-4 text-center text-[11px] text-neutral-400">
-                    Webgiverse — Portail client · Merci pour votre confiance · Paiement via SasPay (Mobile
+                    Clément Labs — Portail client · Merci pour votre confiance · Paiement via SasPay (Mobile
                     Money, carte bancaire, crypto)
                   </p>
                 </div>
