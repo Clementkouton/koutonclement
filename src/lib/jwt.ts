@@ -13,7 +13,7 @@ export interface SessionPayload {
   sub: string;
   email: string;
   name: string;
-  role: "CLIENT" | "ADMIN";
+  role: "SUPER_ADMIN" | "ADMIN" | "MANAGER" | "SUPPORT" | "DEVELOPER" | "CLIENT";
 }
 
 export async function signSession(payload: SessionPayload): Promise<string> {
@@ -33,7 +33,7 @@ export async function verifySession(token: string): Promise<SessionPayload | nul
       sub: payload.sub,
       email: (payload.email as string) ?? "",
       name: (payload.name as string) ?? "",
-      role: (payload.role as "CLIENT" | "ADMIN") ?? "CLIENT",
+      role: (payload.role as SessionPayload["role"]) ?? "CLIENT",
     };
   } catch {
     return null;

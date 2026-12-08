@@ -15,7 +15,7 @@ import { PLAN_PRICES, formatXof, type SasPayPlanType } from "@/lib/payments-publ
 interface ServiceActionsProps {
   /** Titre du service (contexte du paiement). */
   serviceTitle: string;
-  /** Slug du service — construit le lien devis /contact?service=[slug]. */
+  /** Slug du service — construit le lien devis /devis?service=[slug]. */
   serviceId?: string;
   /** Plan SasPay à facturer — absent = service sur devis. */
   planKey?: SasPayPlanType;
@@ -28,8 +28,9 @@ interface ServiceActionsProps {
 /**
  * CTA de conversion d'une page service : bouton « Commander ce service »
  * (PaymentDialog SasPay, session requise) et « Demander un devis sur
- * mesure » vers /contact?service=[slug]. Visiteur non connecté → création
- * de compte avec le plan présélectionné (même parcours que les cartes tarifaires).
+ * mesure » vers le simulateur /devis?service=[slug] (pré-sélection du pôle).
+ * Visiteur non connecté → création de compte avec le plan présélectionné
+ * (même parcours que les cartes tarifaires).
  */
 export function ServiceActions({
   serviceTitle,
@@ -51,7 +52,7 @@ export function ServiceActions({
       }
     : null;
 
-  const devisHref = serviceId ? `/contact?service=${serviceId}` : "/contact?intent=devis";
+  const devisHref = serviceId ? `/devis?service=${serviceId}` : "/devis";
 
   const startPayment = () => {
     if (!signedIn) {

@@ -38,7 +38,7 @@ export async function GET(
     where: { reference },
     include: { invoice: { select: { status: true, number: true } } },
   });
-  if (!transaction || (transaction.userId !== user.id && user.role !== "ADMIN")) {
+  if (!transaction || (transaction.userId !== user.id && !["SUPER_ADMIN", "ADMIN", "MANAGER"].includes(user.role))) {
     // 404 (et non 403) pour ne pas révéler l'existence d'une référence.
     return NextResponse.json({ error: "Transaction introuvable" }, { status: 404 });
   }

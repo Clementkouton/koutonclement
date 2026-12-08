@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
+import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -52,6 +53,14 @@ function sanitizeHistory(raw: unknown): { role: "user" | "assistant"; content: s
 export async function POST(request: NextRequest) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
+    return NextResponse.json({ error: "assistant_indisponible" }, { status: 503 });
+  }
+
+  // Module « assistant IA vitrine » : pilotable depuis /dashboard/admin/system.
+  const config = await db.systemConfig
+    .findUnique({ where: { id: "platform" }, select: { groqChatEnabled: true } })
+    .catch(() => null);
+  if (config && !config.groqChatEnabled) {
     return NextResponse.json({ error: "assistant_indisponible" }, { status: 503 });
   }
 

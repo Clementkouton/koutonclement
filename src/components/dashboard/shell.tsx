@@ -11,7 +11,13 @@ import {
   IconReceipt2,
   IconMessageCircle2,
   IconSettings,
-  IconShieldLock,
+  IconGauge,
+  IconUsers,
+  IconCreditCard,
+  IconPackages,
+  IconMessages,
+  IconUsersGroup,
+  IconServerCog,
   IconWorld,
   IconLogout,
   IconSearch,
@@ -21,48 +27,64 @@ import {
   IconArrowRight,
 } from "@tabler/icons-react";
 import { cn, initials } from "@/lib/utils";
+import { can, isAdminRole, ROLE_LABELS, type Capability, type Role } from "@/lib/rbac";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandMark } from "@/components/brand-logo";
 
 interface ShellUser {
   name: string;
   email: string;
-  role: "CLIENT" | "ADMIN";
+  role: Role;
 }
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ size?: number | string; stroke?: number; className?: string }>;
-  adminOnly?: boolean;
+  capability?: Capability;
 }
 
-const NAV_ITEMS: NavItem[] = [
+/** Navigation du Portail Client (rôle CLIENT). */
+const CLIENT_NAV: NavItem[] = [
   { href: "/dashboard", label: "Vue d'ensemble", icon: IconLayoutDashboard },
   { href: "/dashboard/activity", label: "Activité & Logs IA", icon: IconActivity },
   { href: "/dashboard/wallets", label: "Abonnements & Crédits", icon: IconWallet },
   { href: "/dashboard/invoices", label: "Factures & Devis", icon: IconReceipt2 },
   { href: "/dashboard/inbox", label: "Messagerie & Support", icon: IconMessageCircle2 },
   { href: "/dashboard/settings", label: "Paramètres", icon: IconSettings },
-  { href: "/dashboard/admin", label: "Administration", icon: IconShieldLock, adminOnly: true },
+];
+
+/**
+ * Navigation du Centre de Commandement (équipe) — filtrée par la matrice
+ * RBAC : chaque item n'apparaît que si le rôle porte la capacité.
+ */
+const ADMIN_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Vue d'ensemble", icon: IconGauge, capability: "overview" },
+  { href: "/dashboard/admin/clients", label: "Clients & Projets", icon: IconUsers, capability: "clients" },
+  { href: "/dashboard/admin/billing", label: "Devis & Facturation", icon: IconCreditCard, capability: "finance" },
+  { href: "/dashboard/admin/deliveries", label: "Livraisons & Livrables", icon: IconPackages, capability: "deliveries" },
+  { href: "/dashboard/admin/messages", label: "Messagerie & Contacts", icon: IconMessages, capability: "messages" },
+  { href: "/dashboard/admin/team", label: "Équipe & Rôles", icon: IconUsersGroup, capability: "team" },
+  { href: "/dashboard/admin/system", label: "Système & Maintenance", icon: IconServerCog, capability: "system" },
+  { href: "/dashboard/settings", label: "Paramètres", icon: IconSettings },
 ];
 
 /** Palette de commandes ⌘K — navigation rapide + actions. */
 function CommandPalette({
   open,
   onClose,
-  isAdmin,
+  items,
 }: {
   open: boolean;
   onClose: () => void;
-  isAdmin: boolean;
+  items: NavItem[];
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const commands = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => ({
+  const commands = items.map((item) => ({
     label: item.label,
     hint: "Aller à la page",
     run: () => router.push(item.href),
@@ -203,7 +225,11 @@ export function DashboardShell({
     router.refresh();
   };
 
-  const items = NAV_ITEMS.filter((item) => !item.adminOnly || user.role === "ADMIN");
+  // Navigation par rôle : Portail Client ou Centre de Commandement (RBAC).
+  const isTeam = isAdminRole(user.role);
+  const items = isTeam
+    ? ADMIN_NAV.filter((item) => !item.capability || can(user.role, item.capability))
+    : CLIENT_NAV;
 
   const pageTitle =
     [...items].reverse().find((item) => pathname === item.href || pathname.startsWith(item.href + "/"))
@@ -217,7 +243,7 @@ export function DashboardShell({
         <div>
           <p className="font-display text-sm font-bold text-[var(--db-text)]">Clément Labs</p>
           <p className="text-[10px] uppercase tracking-wider text-[var(--db-muted)]">
-            Portail Client
+            {isTeam ? "Centre de Commandement" : "Portail Client"}
           </p>
         </div>
       </Link>
@@ -274,11 +300,7 @@ export function DashboardShell({
   return (
     <div className="dash ds-bg min-h-screen">
       {/* Palette ⌘K */}
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        isAdmin={user.role === "ADMIN"}
-      />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={items} />
 
       {/* Sidebar desktop */}
       <aside className="ds-shadow fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-[var(--db-border)] bg-[var(--db-surface)] lg:flex">
@@ -355,7 +377,7 @@ export function DashboardShell({
                     {user.name}
                   </span>
                   <span className="block text-[10px] leading-tight text-[var(--db-muted)]">
-                    {user.role === "ADMIN" ? "Administrateur" : "Client"}
+                    {ROLE_LABELS[user.role]}
                   </span>
                 </span>
               </button>

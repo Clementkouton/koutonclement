@@ -20,6 +20,7 @@ const FOOTER_LINKS = [
       { href: "/", label: "Accueil" },
       { href: "/projects", label: "Projets" },
       { href: "/services", label: "Services & Tarifs" },
+      { href: "/devis", label: "Estimer un projet" },
       { href: "/about", label: "À propos" },
     ],
   },

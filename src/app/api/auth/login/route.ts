@@ -3,11 +3,29 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSessionCookie } from "@/lib/auth";
+import { ADMIN_ROLES, type Role } from "@/lib/rbac";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse e-mail invalide"),
   password: z.string().min(1, "Mot de passe requis"),
 });
+
+/** Journalise une tentative de connexion échouée (sécurité — ActivityLog). */
+async function logFailedLogin(email: string, userId: string | null) {
+  try {
+    await db.activityLog.create({
+      data: {
+        userId,
+        actor: "SYSTEM",
+        type: "auth.login.failed",
+        message: `Tentative de connexion échouée pour ${email}`,
+        meta: { email },
+      },
+    });
+  } catch {
+    // Le journal ne doit jamais empêcher la réponse d'erreur au client.
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,15 +38,40 @@ export async function POST(request: NextRequest) {
       );
     }
     const { email, password } = parsed.data;
+    const normalizedEmail = email.toLowerCase().trim();
 
-    const user = await db.user.findUnique({ where: { email: email.toLowerCase().trim() } });
+    const user = await db.user.findUnique({ where: { email: normalizedEmail } });
     if (!user) {
+      await logFailedLogin(normalizedEmail, null);
       return NextResponse.json({ error: "E-mail ou mot de passe incorrect" }, { status: 401 });
     }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
+      await logFailedLogin(normalizedEmail, user.id);
       return NextResponse.json({ error: "E-mail ou mot de passe incorrect" }, { status: 401 });
+    }
+
+    // Compte suspendu par le Super Admin : connexion refusée.
+    if (user.suspended) {
+      return NextResponse.json(
+        { error: "Compte suspendu — contactez le Super Admin de Clément Labs." },
+        { status: 403 }
+      );
+    }
+
+    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+
+    // Journal d'audit : connexions de l'équipe uniquement (clients = bruit).
+    if (ADMIN_ROLES.includes(user.role as Role)) {
+      await db.activityLog.create({
+        data: {
+          userId: user.id,
+          actor: "ADMIN",
+          type: "auth.login",
+          message: `Connexion réussie — ${user.email} (${user.role})`,
+        },
+      });
     }
 
     await createSessionCookie({ sub: user.id, email: user.email, name: user.name, role: user.role });

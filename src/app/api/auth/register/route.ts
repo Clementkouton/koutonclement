@@ -35,6 +35,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Module « inscriptions publiques » : pilotable depuis /dashboard/admin/system.
+    const config = await db.systemConfig.findUnique({ where: { id: "platform" } }).catch(() => null);
+    if (config && !config.allowRegistrations) {
+      return NextResponse.json(
+        { error: "Les inscriptions publiques sont momentanément désactivées — contactez Clément Labs directement." },
+        { status: 403 }
+      );
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await db.user.create({

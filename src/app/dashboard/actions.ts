@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { requireRole } from "@/lib/rbac-server";
+import { PLAN_LABELS } from "@/lib/utils";
 import bcrypt from "bcryptjs";
 
 /** Envoi d'un message dans la messagerie client (persistance DB). */
@@ -120,13 +122,7 @@ export async function revokeApiKey(id: string) {
   return { ok: true };
 }
 
-// ---------- Actions ADMIN ----------
-
-async function requireAdmin() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") throw new Error("Accès réservé à l'administrateur");
-  return user;
-}
+// ---------- Actions ADMIN (RBAC : chaque capacité est vérifiée) ----------
 
 /** Création d'une facture pour un client. */
 export async function adminCreateInvoice(input: {
@@ -137,7 +133,7 @@ export async function adminCreateInvoice(input: {
   items: { label: string; qty: number; unitPrice: number }[];
   notes?: string;
 }) {
-  await requireAdmin();
+  await requireRole("finance");
 
   const amount = input.items.reduce((sum, it) => sum + it.qty * it.unitPrice, 0);
   if (amount <= 0) throw new Error("Le total de la facture doit être positif");
@@ -160,7 +156,7 @@ export async function adminCreateInvoice(input: {
     },
   });
 
-  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/billing");
   revalidatePath("/dashboard/invoices");
   return { ok: true, number };
 }
@@ -171,7 +167,7 @@ export async function updateProjectProgress(input: {
   progress: number;
   status?: "IN_PROGRESS" | "DONE" | "ON_HOLD";
 }) {
-  await requireAdmin();
+  await requireRole("deliveries");
 
   const progress = Math.min(100, Math.max(0, Math.round(input.progress)));
   await db.clientProject.update({
@@ -182,26 +178,132 @@ export async function updateProjectProgress(input: {
     },
   });
 
-  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/deliveries");
+  revalidatePath("/dashboard/admin/clients");
   return { ok: true };
 }
 
 /** Marque un message de contact comme lu. */
 export async function markContactMessageRead(id: string) {
-  await requireAdmin();
+  await requireRole("messages");
   await db.contactMessage.update({ where: { id }, data: { read: true } });
-  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/messages");
   return { ok: true };
 }
 
 /** Ajustement du plan / crédits d'un client (usage interne admin). */
 export async function adminUpdateCredits(input: { userId: string; creditsTotal: number }) {
-  await requireAdmin();
+  await requireRole("clients_write");
   await db.user.update({
     where: { id: input.userId },
     data: { creditsTotal: Math.max(0, Math.round(input.creditsTotal)) },
   });
-  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/clients");
   revalidatePath("/dashboard/wallets");
   return { ok: true };
+}
+
+/**
+ * Convertit une demande de devis en facture payable via SasPay, en un clic :
+ * le client est réutilisé s'il existe (même e-mail) ou créé automatiquement
+ * (compte CLIENT sans mot de passe communiqué — réinitialisation possible),
+ * la facture PENDING reprend la configuration détaillée du devis et le statut
+ * du devis passe en CONVERTED. Le lien de paiement se génère ensuite depuis
+ * l'onglet « Factures & liens SasPay ».
+ */
+export async function convertQuoteToInvoice(input: {
+  quoteId: string;
+  /** Montant de la facture — défaut : milieu de la fourchette estimative. */
+  amount?: number;
+  /** Échéance ISO — défaut : +15 jours. */
+  dueDate?: string;
+}) {
+  await requireRole("finance");
+
+  const quote = await db.quoteRequest.findUnique({ where: { id: input.quoteId } });
+  if (!quote) throw new Error("Demande de devis introuvable");
+  if (quote.status === "CONVERTED") throw new Error("Ce devis a déjà été converti en facture");
+
+  const amount =
+    input.amount ??
+    (quote.estMin != null && quote.estMax != null
+      ? Math.round((quote.estMin + quote.estMax) / 2)
+      : 0);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Montant de facture invalide — saisissez un montant manuellement");
+  }
+
+  // Client existant (e-mail normalisé) sinon création automatique.
+  const email = quote.email.toLowerCase().trim();
+  let client = await db.user.findFirst({ where: { email } });
+  let clientCreated = false;
+  if (!client) {
+    client = await db.user.create({
+      data: {
+        name: quote.name.trim() || email,
+        email,
+        // Mot de passe aléatoire hashé — jamais communiqué ; réinitialisable.
+        passwordHash: await bcrypt.hash(crypto.randomUUID(), 10),
+        role: "CLIENT",
+        company: quote.company,
+        phone: quote.whatsapp,
+      },
+    });
+    clientCreated = true;
+  }
+
+  // Lignes de facture depuis la configuration du simulateur.
+  const poles = (quote.poles as Array<{ label: string; base: number }> | null) ?? [];
+  const options = (quote.options as Array<{ label: string; price: number }> | null) ?? [];
+  const items = [
+    ...poles.map((p) => ({ label: p.label, qty: 1, unitPrice: p.base })),
+    ...options.map((o) => ({ label: o.label, qty: 1, unitPrice: o.price })),
+  ];
+  const configTitle =
+    poles.map((p) => p.label).join(" + ") || PLAN_LABELS[quote.plan ?? ""] || "Devis sur mesure";
+
+  const year = new Date().getFullYear();
+  const count = await db.invoice.count();
+  const number = `INV-${year}-${String(count + 1).padStart(3, "0")}`;
+
+  const dueDate = input.dueDate
+    ? new Date(input.dueDate)
+    : (() => {
+        const d = new Date();
+        d.setDate(d.getDate() + 15);
+        return d;
+      })();
+
+  await db.invoice.create({
+    data: {
+      userId: client.id,
+      number,
+      title: `Devis ${quote.reference ?? "sur mesure"} — ${configTitle.slice(0, 120)}`,
+      amount,
+      currency: quote.currency,
+      status: "PENDING",
+      dueDate,
+      items,
+      notes: quote.message?.slice(0, 2000) ?? null,
+    },
+  });
+
+  await db.quoteRequest.update({
+    where: { id: quote.id },
+    data: { status: "CONVERTED" },
+  });
+
+  await db.activityLog.create({
+    data: {
+      userId: client.id,
+      actor: "ADMIN",
+      type: "quote.converted",
+      message: `Devis ${quote.reference ?? quote.id} converti en facture ${number} (${amount} ${quote.currency})`,
+      meta: { quoteId: quote.id, invoiceNumber: number, clientCreated },
+    },
+  });
+
+  revalidatePath("/dashboard/admin/billing");
+  revalidatePath("/dashboard/invoices");
+  return { ok: true, number, clientCreated, clientEmail: client.email };
 }

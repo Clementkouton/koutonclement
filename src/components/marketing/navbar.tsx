@@ -10,13 +10,17 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandMark, BrandWord } from "@/components/brand-logo";
 
 interface NavbarProps {
-  user: { name: string; role: "CLIENT" | "ADMIN" } | null;
+  user: {
+    name: string;
+    role: "SUPER_ADMIN" | "ADMIN" | "MANAGER" | "SUPPORT" | "DEVELOPER" | "CLIENT";
+  } | null;
 }
 
 const LINKS = [
   { href: "/", label: "Accueil" },
   { href: "/projects", label: "Projets" },
   { href: "/services", label: "Services" },
+  { href: "/devis", label: "Devis" },
   { href: "/about", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];
@@ -41,8 +45,9 @@ export function Navbar({ user }: NavbarProps) {
               <BrandWord className="text-lg" />
             </Link>
 
-            {/* Liens centraux — une seule ligne, fluides et aérés */}
-            <div className="hidden items-center gap-7 text-sm font-medium lg:flex">
+            {/* Liens centraux — une seule ligne, fluides et aérés
+                (gap resserré sous xl : 6 liens doivent tenir à 1024px) */}
+            <div className="hidden items-center gap-5 text-sm font-medium lg:flex xl:gap-7">
               {LINKS.map((link) => {
                 // Route imbriquée incluse : /projects/stagetrack active « Projets ».
                 const active =

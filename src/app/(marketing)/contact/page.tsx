@@ -24,7 +24,7 @@ const AVAILABILITY_SLOTS = [
   { day: "Créneaux Europe", time: "14h00 — 18h00 (UTC+1)" },
 ];
 
-/** Arrivée depuis « Demander un devis sur mesure » d'une page /services/[slug]. */
+/** Arrivée avec ?service=[slug] — pré-remplit le formulaire de contact (le parcours devis principal est désormais /devis?service=slug). */
 const SERVICE_TYPE_BY_SLUG: Record<string, string> = {
   "developpement-web-saas": "Développement SaaS",
   "automatisation-ia": "Automatisation & IA",

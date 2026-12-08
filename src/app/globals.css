@@ -259,4 +259,14 @@ html.light [data-sonner-toast] {
     box-shadow: none !important;
   }
   .no-print { display: none !important; }
+
+  /* Confirmation de devis (/devis) : lisibilité sur papier blanc. */
+  .devis-print, .devis-print * {
+    color: #0a0a0a !important;
+    background: transparent !important;
+    background-image: none !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .devis-print .font-mono { color: #c2410c !important; }
 }

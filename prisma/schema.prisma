@@ -16,8 +16,12 @@ datasource db {
 // ---------- Énumérations ----------
 
 enum Role {
-  CLIENT
+  SUPER_ADMIN
   ADMIN
+  MANAGER
+  SUPPORT
+  DEVELOPER
+  CLIENT
 }
 
 enum PlanType {
@@ -52,6 +56,21 @@ enum ProjectStatus {
   IN_PROGRESS
   DONE
   ON_HOLD
+}
+
+// Pipeline de livraison (Kanban /dashboard/admin/deliveries)
+enum DeliveryStage {
+  AUDIT
+  DEV
+  UAT
+  DELIVERED
+}
+
+// Statut de traitement des demandes /contact (messagerie admin)
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  DONE
 }
 
 enum QuoteStatus {
@@ -102,6 +121,9 @@ model User {
   planRenewsAt DateTime?
   creditsTotal Int       @default(0)
   creditsUsed  Int       @default(0)
+  // Gestion d'équipe : suspension d'accès + traçabilité des connexions
+  suspended    Boolean   @default(false)
+  lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -114,6 +136,8 @@ model User {
   clientProjects ClientProject[]
   transactions  Transaction[]
   activityLogs  ActivityLog[]
+  deliveries    Delivery[]
+  systemConfigUpdates SystemConfig[]
 }
 
 model Workflow {
@@ -201,6 +225,7 @@ model ContactMessage {
   budget      String?
   message     String @db.Text
   read        Boolean  @default(false)
+  status      ContactStatus @default(NEW) // NEW (Nouveau) | IN_PROGRESS (En cours) | DONE (Traité)
   createdAt   DateTime @default(now())
 
   @@index([createdAt])
@@ -208,9 +233,17 @@ model ContactMessage {
 
 model QuoteRequest {
   id        String      @id @default(cuid())
+  reference String?     @unique // DEV-2026-XXXX (simulateur /devis) — null pour les anciens formulaires (legacy)
   name      String
+  company   String?
   email     String
-  plan      PlanType
+  whatsapp  String?
+  plan      PlanType? // pack des cartes tarifaires (formulaire legacy) — absent du simulateur
+  poles     Json?  @db.JsonB // [{ id, label, base }] — pôles sélectionnés (simulateur)
+  options   Json?  @db.JsonB // [{ id, label, price }] — options complémentaires
+  urgency   String? // standard | accelere | urgent
+  estMin    Float? // fourchette basse FCFA, recalculée côté serveur
+  estMax    Float? // fourchette haute FCFA
   currency  String      @default("FCFA")
   message   String? @db.Text
   status    QuoteStatus @default(NEW)
@@ -241,9 +274,50 @@ model ClientProject {
   status      ProjectStatus @default(IN_PROGRESS)
   updatedAt   DateTime      @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries Delivery[]
 
   @@index([userId])
+}
+
+// ---------- Livraisons & livrables (pipeline Kanban admin) ----------
+
+model Delivery {
+  id               String        @id @default(cuid())
+  clientId         String
+  clientProjectId  String?
+  title            String
+  stage            DeliveryStage @default(AUDIT)
+  accessUrl        String? // lien d'accès à la plateforme livrée
+  accessKeys       Json?  @db.JsonB // string[] — clés d'accès (API, comptes de démo…)
+  documentationUrl String?
+  notes            String? @db.Text
+  clientValidated  Boolean       @default(false) // validation client
+  deliveredAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  client  User           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  project ClientProject? @relation(fields: [clientProjectId], references: [id], onDelete: SetNull)
+
+  @@index([clientId])
+  @@index([stage])
+}
+
+// ---------- Configuration plateforme (singleton "platform") ----------
+
+model SystemConfig {
+  id                   String   @id @default("platform")
+  maintenanceMode      Boolean  @default(false)
+  maintenanceMessage   String?  @db.Text
+  allowRegistrations   Boolean  @default(true) // inscriptions publiques /register
+  groqChatEnabled      Boolean  @default(true) // assistant IA vitrine /api/chat
+  saspaySoftpayEnabled Boolean  @default(true) // Mobile Money (push/redirect SOFTPAY)
+  saspayCardEnabled    Boolean  @default(true) // carte / crypto (checkout hébergé)
+  updatedById          String?
+  updatedAt            DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
 // ---------- Paiements SasPay ----------

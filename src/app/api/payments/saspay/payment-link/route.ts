@@ -30,8 +30,9 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Authentification requise" }, { status: 401 });
   }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Réservé aux administrateurs" }, { status: 403 });
+  // Capacité finance (RBAC) : SUPER_ADMIN, ADMIN, MANAGER uniquement.
+  if (!["SUPER_ADMIN", "ADMIN", "MANAGER"].includes(user.role)) {
+    return NextResponse.json({ error: "Accès refusé : capacité finance requise" }, { status: 403 });
   }
 
   let body: unknown;

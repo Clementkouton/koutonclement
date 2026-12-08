@@ -152,7 +152,7 @@ export function PricingCards({ session }: PricingCardsProps) {
               )}
               {plan.onDemand && (
                 <Link
-                  href="/contact?intent=devis"
+                  href="/devis"
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-paper py-3 text-sm font-semibold text-night transition-colors hover:bg-flame hover:text-night"
                 >
                   Demander un devis

@@ -187,6 +187,25 @@ export async function POST(request: NextRequest) {
   const flow = input.method === "checkout" ? "CHECKOUT" : "SOFTPAY";
   const network = input.method === "checkout" ? null : input.method === "mobile_money" ? input.network! : input.method;
 
+  // Modules de paiement : pilotables depuis /dashboard/admin/system.
+  const config = await db.systemConfig
+    .findUnique({ where: { id: "platform" }, select: { saspaySoftpayEnabled: true, saspayCardEnabled: true } })
+    .catch(() => null);
+  if (config) {
+    if (flow === "CHECKOUT" && !config.saspayCardEnabled) {
+      return NextResponse.json(
+        { error: "Le paiement carte / crypto est momentanément indisponible — utilisez le Mobile Money." },
+        { status: 403 }
+      );
+    }
+    if (flow === "SOFTPAY" && !config.saspaySoftpayEnabled) {
+      return NextResponse.json(
+        { error: "Le paiement Mobile Money est momentanément indisponible — utilisez la carte bancaire." },
+        { status: 403 }
+      );
+    }
+  }
+
   const [nameFirst, ...nameRest] = user.name.trim().split(/\s+/);
   const customerName = user.name.trim();
 

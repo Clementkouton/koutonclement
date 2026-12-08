@@ -36,7 +36,7 @@ interface SettingsViewProps {
     email: string;
     company: string | null;
     phone: string | null;
-    role: "CLIENT" | "ADMIN";
+    role: "SUPER_ADMIN" | "ADMIN" | "MANAGER" | "SUPPORT" | "DEVELOPER" | "CLIENT";
   };
   apiKeys: ApiKeyData[];
 }
