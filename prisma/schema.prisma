@@ -1,0 +1,319 @@
+// ============================================================
+// WEBGIVEVERSE — Schéma Prisma (PRODUCTION : PostgreSQL / Neon)
+// ------------------------------------------------------------
+// Base : PostgreSQL (Neon). URL via DATABASE_URL (voir .env.example).
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Énumérations ----------
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum PlanType {
+  STARTER
+  AUTOMATION
+  SAAS_ON_DEMAND
+}
+
+enum WorkflowStatus {
+  ACTIVE
+  PAUSED
+  MAINTENANCE
+}
+
+enum InvoiceStatus {
+  PAID
+  PENDING
+}
+
+enum ActivityStatus {
+  SUCCESS
+  FAILED
+  RUNNING
+}
+
+enum MessageSender {
+  CLIENT
+  ADMIN
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  DONE
+  ON_HOLD
+}
+
+enum QuoteStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  CLOSED
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  EXPIRED
+  CANCELED
+}
+
+enum TransactionFlow {
+  SOFTPAY
+  CHECKOUT
+}
+
+enum PaymentKind {
+  PLAN
+  CREDITS
+  INVOICE
+}
+
+enum ActivityActor {
+  SYSTEM
+  CLIENT
+  ADMIN
+}
+
+// ---------- Modèles ----------
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(CLIENT)
+  company      String?
+  phone        String?
+  // Abonnement & crédits IA
+  planType     PlanType?
+  planStatus   String? // active | pending_payment | canceled
+  planRenewsAt DateTime?
+  creditsTotal Int       @default(0)
+  creditsUsed  Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workflows     Workflow[]
+  activities    AiActivity[]
+  weeklyStats   WeeklyStat[]
+  invoices      Invoice[]
+  messages      Message[]
+  apiKeys       ApiKey[]
+  clientProjects ClientProject[]
+  transactions  Transaction[]
+  activityLogs  ActivityLog[]
+}
+
+model Workflow {
+  id           String         @id @default(cuid())
+  userId       String
+  name         String
+  channel      String // WhatsApp | Web | Email | CRM
+  description  String @db.Text
+  status       WorkflowStatus @default(ACTIVE)
+  runsThisMonth Int           @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AiActivity {
+  id           String         @id @default(cuid())
+  userId       String
+  workflowName String
+  channel      String
+  description  String @db.Text
+  status       ActivityStatus @default(SUCCESS)
+  durationSec  Int            @default(4)
+  createdAt    DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model WeeklyStat {
+  id           String   @id @default(cuid())
+  userId       String
+  weekStart    DateTime
+  label        String // ex. "S48"
+  aiExecutions Int
+  tasksSaved   Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekStart])
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  userId    String
+  number    String        @unique
+  title     String
+  amount    Float
+  currency  String        @default("FCFA")
+  status    InvoiceStatus @default(PENDING)
+  dueDate   DateTime?
+  items     Json?  @db.JsonB // [{ label, qty, unitPrice }]
+  notes     String? @db.Text
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  userId    String
+  sender    MessageSender
+  body      String @db.Text
+  read      Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  whatsapp    String?
+  projectType String
+  budget      String?
+  message     String @db.Text
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model QuoteRequest {
+  id        String      @id @default(cuid())
+  name      String
+  email     String
+  plan      PlanType
+  currency  String      @default("FCFA")
+  message   String? @db.Text
+  status    QuoteStatus @default(NEW)
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  key       String    @unique
+  createdAt DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ClientProject {
+  id          String        @id @default(cuid())
+  userId      String
+  name        String
+  description String? @db.Text
+  progress    Int           @default(0)
+  status      ProjectStatus @default(IN_PROGRESS)
+  updatedAt   DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------- Paiements SasPay ----------
+
+// Chaque tentative de paiement (le "Réessayer" crée une nouvelle ligne
+// avec une nouvelle Idempotency-Key, la facture restant la même).
+model Transaction {
+  id              String           @id @default(cuid())
+  reference       String           @unique // référence interne WGV-PAY-…
+  idempotencyKey  String           @unique // UUID v4 envoyé à SasPay sur les créations
+  saspayId        String?          @unique // id SasPay (UUID du payment)
+  saspayReference String? // référence SasPay (TXN-…)
+  checkoutSessionId String?        @unique // id de session checkout hébergée
+  flow            TransactionFlow // SOFTPAY (push/redirect) | CHECKOUT (page hébergée)
+  kind            PaymentKind // PLAN | CREDITS | INVOICE
+  planType        PlanType? // si kind = PLAN
+  credits         Int? // si kind = CREDITS
+  invoiceId       String?
+  userId          String
+  amount          Float
+  currency        String           @default("XOF")
+  country         String? // ISO2, ex. BJ
+  network         String? // mtn_bj | moov_bj | celtiis_bj | card | crypto | …
+  phone           String? // E.164, ex. +22997505050
+  customerEmail   String?
+  customerName    String?
+  description     String? @db.Text
+  status          TransactionStatus @default(PENDING)
+  redirectUrl     String? // checkout_url si SasPay renvoie une redirection
+  ussdInstructions String? @db.Text // instructions du push USSD à afficher
+  rawResponse     Json?  @db.JsonB // dernière réponse brute SasPay (audit)
+  failureReason   String? @db.Text
+  paidAt          DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([invoiceId])
+}
+
+// Journal d'activité de back-office (paiements, activations, erreurs).
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  actor     ActivityActor @default(SYSTEM)
+  type      String // ex. payment.success | payment.failed | credits.added
+  message   String @db.Text
+  meta      Json?  @db.JsonB
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([type])
+}
+
+// Événements webhook reçus (idempotence : eventId unique).
+model WebhookEvent {
+  id         String    @id @default(cuid())
+  provider   String    @default("SASPAY")
+  eventId    String    @unique // ex. "transaction.success:<id>"
+  eventType  String
+  reference  String?
+  payload    Json   @db.JsonB
+  processedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([reference])
+}
