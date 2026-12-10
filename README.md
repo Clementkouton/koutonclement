@@ -1,101 +1,109 @@
-# Webgiverse — Portfolio & Portail Client
+# Webgiverse — Site de l'agence (Next.js 15)
 
-Portfolio public + portail client opérationnel pour **Clément Kouton** (Webgiverse) — automatisation IA, assistants virtuels et plateformes SaaS sur mesure.
+Site full-stack de l'agence **Webgiverse** (agence IA & Software fondée par KOUTON Clément, Ingénieur en Génie Logiciel, Master 2 GL à l'IFRI, Bénin — Cotonou / Abomey-Calavi / Lokossa, remote international & local).
 
-- **Vitrine multipages** (design « Folioxa ») : Accueil, Projets, Services & Tarifs (avec pages détaillées `/services/[slug]`), À propos, Contact — noir profond `#0A0A0A`, cartes `#141414`, bordures `#262626`, accents `#F97316` / `#F59E0B`.
-- **Portail client** (design « Finexy ») : Overview avec graphiques SVG interactifs, logs IA, abonnements & crédits, factures (prévisualisation + impression), messagerie, paramètres, vue ADMIN.
-- **Auth JWT** (cookies HttpOnly, rôles `CLIENT` / `ADMIN`), **paiements SasPay** (webhook signé HMAC-SHA256), **IA Groq** (assistant vitrine), **Prisma + PostgreSQL (Neon)**.
-
-## Stack
-
-| Élément | Choix |
-| --- | --- |
-| Framework | Next.js 15 (App Router) + TypeScript strict |
-| UI | Tailwind CSS v4 + Framer Motion + `@tabler/icons-react` |
-| Base de données | PostgreSQL (Neon) via Prisma ORM — exclusivement |
-| Auth | JWT (`jose`) en cookie HttpOnly + middleware Next.js |
-| Paiements | SasPay (Mobile Money, carte, crypto, checkout hébergé + webhook signé) |
-| IA | Groq (`groq-sdk`) — `llama-3.3-70b-versatile` / `mixtral-8x7b-32768` |
-| Déploiement | Vercel |
-
-## Comptes de démonstration
-
-| Rôle | E-mail | Mot de passe |
-| --- | --- | --- |
-| Client | `client@webgiverse.bj` | `demo1234` |
-| Admin | `admin@webgiverse.bj` | `demo1234` |
+Stack : **Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · PostgreSQL + Prisma · Zod · bcryptjs · @tabler/icons-react**
 
 ## Démarrage rapide
 
+### 1. Prérequis
+- Node.js >= 18.18
+- Une base PostgreSQL. Deux options :
+  - **Docker local** :
+    ```bash
+    docker run --name webgiverse-db -e POSTGRES_USER=webgiverse -e POSTGRES_PASSWORD=webgiverse -e POSTGRES_DB=webgiverse -p 5432:5432 -d postgres:16
+    ```
+  - **Base managée** (Neon, Supabase, RDS...) : copiez l'URL de connexion fournie.
+
+### 2. Installation
 ```bash
 npm install
-# 1) Configurer .env (voir .env.example) :
-#    - DATABASE_URL      : chaîne Neon PostgreSQL
-#    - AUTH_SECRET       : chaîne aléatoire (openssl rand -base64 48)
-#    - GROQ_API_KEY      : clé Groq (assistant vitrine)
-#    - SASPAY_*          : clé marchande + secret webhook
-npm run db:push     # crée le schéma sur Neon
-npm run db:seed     # données de démonstration réalistes
-npm run dev         # http://localhost:3000
+cp .env.example .env
+```
+Éditez `.env` :
+- `DATABASE_URL` : votre URL PostgreSQL
+- `AUTH_SECRET` : générez avec `openssl rand -base64 32`
+
+### 3. Base de données
+Pas de PostgreSQL installé ? `docker compose up -d` démarre une base prête à l'emploi
+(utilisateur, mot de passe et base : webgiverse — l'URL correspondante est déjà dans `.env.example`).
+
+Note : sur un accès HTTP en réseau local (ex. http://192.168.x.x:3000), le cookie de session
+ne pose pas problème — il n'est marqué Secure que si le site est servi en HTTPS.
+
+```bash
+npm run db:push      # crée les tables (ou: npm run db:migrate pour des migrations versionnées)
+npm run db:seed      # données de démonstration (comptes, projets, études de cas, outils IA)
 ```
 
-## Paiements SasPay (Mobile Money, carte, crypto)
-
-Intégration complète de l'API officielle `api.saspay.me/api/v1` (docs : docs.saspay.me, source : https://saspay.me), authentification `Authorization: Bearer ${SASPAY_SECRET_KEY}` (scope `PAYIN`/`BOTH`). Les directives d'intégration sont formalisées dans **`.claude/skills/saspay/SKILL.md`** — toute modification des paiements doit les suivre.
-
-| Scénario | Flux |
-|---|---|
-| 1. Mobile Money direct (Softpay) | `GET /countries/` + `/networks/` → push USSD sur le téléphone → écran d'attente avec polling 3 s sur la route de statut → `SUCCESS`/`FAILED` |
-| 2. Carte / crypto / page hébergée | Softpay avec `network = card\|crypto` (**`return_url` obligatoire**, sinon 422) ou `POST /checkout-sessions/` → redirection `checkout_url` → confirmation serveur uniquement |
-| 3. Facture / lien admin | « Payer cette facture » dans `/dashboard/invoices` ou génération d'un lien checkout depuis l'espace admin (`/dashboard/admin` → Factures & liens SasPay) → webhook → `Invoice.status = PAID` |
-| 4. Échecs, expiration, annulation | Chaque tentative = une ligne `Transaction` (référence `WGV-PAY-…` + `Idempotency-Key` UUID v4) ; bouton **« Réessayer avec un autre numéro ou moyen de paiement »** = nouvelle tentative, même facture |
-
-**Sécurité — règles appliquées :**
-- Montant **recalculé côté serveur** (registre `src/lib/payments.ts` ou facture en base), jamais depuis le navigateur.
-- Webhook `POST /api/webhooks/saspay` : HMAC-SHA256 sur `timestamp + "." + corps brut` (en-têtes `X-Webhook-*`), âge du timestamp ≤ 300 s, comparaison en temps constant ; `404` si la transaction interne n'est pas encore liée (SasPay réessaie jusqu'à 2 h).
-- **Idempotence** : `Idempotency-Key` sur softpay/retry ; table `WebhookEvent` (contrainte unique) + règlement dans la **même transaction Prisma** → un renvoi du webhook ne crédite jamais deux fois. `/checkout-sessions/` ne supportant pas l'idempotence SasPay, la déduplication est faite applicativement (session récente réutilisée).
-- **Zéro livraison côté client** : la redirection `return_url` n'est jamais créditant ; la réconciliation se fait par le webhook signé **ou** la revérification gateway (`GET /payments/{id}/verify/`, `GET /checkout-sessions/{id}/status/`) via le polling statut — les deux passent par `settleTransaction()` atomique (`ActivityLog` + crédits + plan + facture).
-- Validation E.164 du téléphone (`+22997505050`), codes réseau vérifiés contre le catalogue pays/réseaux (cache 1 h + instantané statique hors-ligne).
-
-Routes : `/api/payments/saspay/initiate`, `/api/payments/saspay/status/[reference]`, `/api/payments/saspay/countries`, `/api/payments/saspay/payment-link` (admin), `/api/webhooks/saspay`.
-Test local sans compte SasPay : `node scripts/mock-saspay.mjs` (gateway simulé sur 127.0.0.1:9400, `SASPAY_BASE_URL=http://127.0.0.1:9400/api/v1`) puis `node scripts/saspay-smoke.mjs` (32 vérifications : scénarios 1→4, idempotence, réconciliation, anti double-clic).
-
-## Assistant IA (Groq)
-
-`POST /api/chat` — moteur **Groq exclusivement** (`groq-sdk`, `GROQ_API_KEY`) : modèle principal `llama-3.3-70b-versatile`, secours `mixtral-8x7b-32768` (toujours côté Groq). Le prompt système restreint les réponses aux informations réelles de la vitrine (services, tarifs, délais, plateformes) et refuse d'inventer. Sans `GROQ_API_KEY`, la route répond `503` et le widget flottant retombe sur ses réponses locales déterministes — aucun autre fournisseur LLM n'est appelé.
-
-## Structure
-
+### 4. Lancer
+```bash
+npm run dev          # http://localhost:3000
 ```
-src/
-  app/
-    (marketing)/        # vitrine publique : /, /projects, /projects/[slug], /services, /services/[slug], /about, /contact
-    (auth)/             # /login, /register
-    dashboard/          # portail client (Finexy) : overview, activity, wallets, invoices, inbox, settings, admin
-    api/
-      auth/             # login, register, logout, me
-      chat/             # assistant vitrine (Groq exclusif)
-      contact/          # formulaire de contact (persistance DB)
-      quotes/           # demandes de devis / souscription
-      payments/saspay/  # initiate, status/[reference], countries, payment-link (admin)
-      webhooks/
-        saspay/         # webhook signé HMAC-SHA256 + idempotence (SasPay)
-  lib/                  # db, jwt, auth, utils, content, saspay, payments, settlement
-  components/
-    marketing/          # navbar glassmorphism, hero, pricing, widget IA, pages services détaillées…
-    dashboard/          # shell (sidebar + ⌘K + thème), graphiques SVG, vues métier
-    payments/           # payment-dialog (Softpay USSD, redirection, polling, retry)
-  middleware.ts         # protection /dashboard/* + restriction /dashboard/admin (rôle ADMIN)
-.claude/skills/saspay/  # directives officielles d'intégration SasPay (https://saspay.me)
-prisma/
-  schema.prisma         # PostgreSQL / Neon — User, Invoice, Transaction, ActivityLog, WebhookEvent…
-  seed.mjs              # données de démonstration
-scripts/                # mock-saspay.mjs (gateway simulé) + saspay-smoke.mjs (32 vérifications)
+Production : `npm run build && npm run start`
+
+## Comptes de démonstration (après seed)
+
+| Rôle | Email | Mot de passe |
+| --- | --- | --- |
+| Client | `client@webgiverse.com` | `Demo1234!` |
+| Admin | `admin@webgiverse.com` | `Admin1234!` |
+
+Connectez-vous sur `/espace-client/connexion` (bloc « app-sign-in » : SSO prêt à brancher, validation champ par champ, « Se souvenir de moi » 30 jours, compte démo pré-remplissable). Le portail suit le template « Finexy finance dashboard » : sidebar, palette de commandes ⌘K, cloche de notifications et 6 écrans — Vue d'ensemble (cartes de stats + sparklines, barres empilées, donut), Mes projets, Activité agents, Factures, Messages, Paramètres. Les graphiques sont des SVG à aplats purs ; les données démo vivent dans `src/content/portal.ts` et servent de repli quand la base n'est pas connectée (RBAC : chaque client ne voit que ses projets).
+
+## Contenu du projet
+
+| Chemin | Rôle |
+| --- | --- |
+| `.claude/skills/` + `CLAUDE.md` | Règles du projet (zéro dégradé, palette, sécurité, Prisma) |
+| `prisma/schema.prisma` | 6 modèles : User, Project, LeadRequest, CaseStudy, AiTool, NewsletterSubscriber |
+| `prisma/seed.ts` | Données de démonstration (upsert, idempotent) |
+| `src/content/site.ts` + `src/content/data.ts` + `src/content/offers.ts` | **Tout le contenu textuel** centralisé (12 services, 4 formations, 9 secteurs, études de cas, témoignages, FAQ, deck de tâches, outils IA, guides, tarifs FCFA, offres, garanties, valeurs, historique) |
+| `src/content/portal.ts` | Données de démonstration du Portail Client (stats, exécutions agents, factures, messages) |
+| `src/app/page.tsx` | Page d'accueil : 14 sections (Hero, garanties, Live Task Deck, chat d'équipe, bento services, orbites d'intégrations, process, projets, secteurs, offres, sécurité, témoignages, FAQ, CTA) |
+| `src/app/services` | Liste des 12 services + 3 offres détaillées |
+| `src/app/services/[slug]` | 12 pages services dynamiques (avec tarifs, durées et engagements) |
+| `src/app/formations` | Liste des 4 formations (tarifs, sessions) |
+| `src/app/formations/[slug]` | 4 pages formations (programme détaillé + tarif et prochaine session) |
+| `src/app/secteurs` | Liste des 9 secteurs |
+| `src/app/secteurs/[slug]` | 9 pages secteurs (défis, solutions, KPIs, exemple de projet livré) |
+| `src/app/projets` | Études de cas avec métriques |
+| `src/app/ressources` | Guides avec plans détaillés, annuaire d'outils IA, newsletter |
+| `src/app/a-propos` | Fondateur, chiffres, histoire, valeurs, promesse |
+| `src/app/contact` | Formulaire de leads (Zod → table LeadRequest, rate-limit 5 req/10 min) + canaux de contact |
+| `src/app/espace-client` | Portail client : connexion + 6 écrans (shell Finexy, sessions HMAC httpOnly, RBAC) |
+| `src/app/api/newsletter` | API POST d'inscription newsletter |
+| `src/actions/` | Server Actions : contact, newsletter, auth |
+| `src/lib/` | Prisma singleton, sessions HMAC-SHA256, validateurs Zod, rate-limit |
+
+## Design system (à respecter)
+
+- **Zéro dégradé CSS** : aucun `linear-gradient`/`radial-gradient`/`bg-gradient-to-*`, aplats purs uniquement.
+- **Palette Webgiverse** : bleu électrique `#1D4ED8` (hover `#1E40AF`), violet profond `#5B21B6` (hover `#4C1D95`), bleu nuit `#172554`/`#0F172A`. Tokens neutres définis dans `src/app/globals.css` (`@theme inline`), thème clair/sombre via classe `html.dark`.
+- Titres : Bricolage Grotesque — corps : Inter (next/font). Icônes : Tabler.
+
+## Sécurité intégrée
+
+- Validation Zod stricte de toutes les entrées (`src/lib/validators.ts`)
+- Sessions signées HMAC-SHA256, cookie httpOnly/sameSite/secure, comparaison à temps constant
+- Mots de passe bcrypt (10 rounds), erreurs de connexion génériques
+- Rate-limit en mémoire : contact (5/10 min), newsletter (5/10 min), connexion (8/10 min)
+- RBAC : le dashboard ne renvoie que les projets du user authentifié
+- En-têtes de sécurité : CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy (`next.config.ts`)
+- Requêtes 100 % paramétrées via Prisma
+
+## À personnaliser avant la mise en ligne
+
+- `siteConfig` dans `src/content/site.ts` : email, téléphone, ville, URL du site.
+- Les témoignages (`src/content/data.ts`) sont rédigés à partir des projets livrés : à faire valider par les clients concernés avant publication.
+- Les guides de `/ressources` sont marqués « Bientôt disponible » : publiez-les au fur et à mesure.
+- Configurer un service d'envoi d'email pour notifier les nouvelles demandes de contact (la table `LeadRequest` les stocke déjà).
+
+## Commandes utiles
+
+```bash
+npm run db:studio    # inspecter les données
+npm run db:seed      # re-seed (idempotent)
+npm run db:migrate -- --name init   # migration versionnée initiale
+npm run lint         # ESLint
 ```
-
-## Points d'attention (à personnaliser)
-
-- `lib/content.ts` → `OWNER` : e-mail, WhatsApp et LinkedIn sont des **valeurs à remplacer** par les coordonnées définitives (marquées `NOTE` dans le code).
-- SasPay : définir `SASPAY_SECRET_KEY`, `SASPAY_WEBHOOK_SECRET`, `SASPAY_BASE_URL` (voir `.env.example`) et déclarer l'URL du webhook (`/api/webhooks/saspay`) dans le dashboard SasPay — le secret de signature n'est affiché qu'une seule fois.
-- Groq : définir `GROQ_API_KEY` (console Groq) pour activer l'assistant vitrine.
-- Comptes de démo : modifier les mots de passe avant toute mise en production réelle.

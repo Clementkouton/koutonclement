@@ -1,70 +1,79 @@
-import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/space-grotesk";
+import type { Metadata } from "next";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
+import { siteConfig } from "@/content/site";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://webgiverse.com"),
   title: {
-    default: "Clément Labs — Clément Kouton | Ingénierie Logicielle & Automatisation IA",
-    template: "%s | Clément Labs — Clément Kouton",
+    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    template: `%s — ${siteConfig.name}`,
   },
-  description:
-    "Clément Kouton, ingénieur génie logiciel (Master 2 GL à l'IFRI), fondateur de Clément Labs. Automatisation IA, assistants virtuels WhatsApp/RAG, plateformes SaaS sur mesure et audit & sécurité des applications web. Basé au Bénin, disponible en remote international.",
+  description: siteConfig.description,
   keywords: [
-    "Clément Labs",
-    "Clément Kouton",
-    "automatisation IA",
-    "n8n",
-    "assistant WhatsApp",
+    "agence IA",
+    "développement web",
     "SaaS",
-    "Next.js",
+    "automatisation",
+    "n8n",
+    "RAG",
+    "assistants virtuels",
+    "audit sécurité",
     "Bénin",
-    "IFRI",
+    "Webgiverse",
   ],
-  authors: [{ name: "Clément Kouton" }],
   openGraph: {
-    title: "Clément Labs — Clément Kouton",
-    description:
-      "Automatisation IA, assistants virtuels et plateformes SaaS sur mesure. Ingénieur génie logiciel, Master 2 GL à l'IFRI.",
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
     type: "website",
     locale: "fr_FR",
-    siteName: "Clément Labs",
+    siteName: siteConfig.name,
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  width: "device-width",
-  initialScale: 1,
-};
+const themeScript = `(function(){try{var t=localStorage.getItem('webgiverse-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}else{document.documentElement.classList.add('light')}}catch(e){document.documentElement.classList.add('light')}})();`;
 
-/**
- * Script anti-FOUC : applique la classe `dark` (défaut) ou `light` sur <html>
- * avant le premier rendu, depuis localStorage (`theme`, avec migration de
- * l'ancienne clé `wg-theme`). Exécuté inline dans <head> → zéro flash.
- */
-const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){var l=localStorage.getItem("wg-theme");t=l==="light"?"light":"dark";}var r=document.documentElement;r.classList.remove("light","dark");r.classList.add(t);r.style.colorScheme=t;}catch(e){}})();`;
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="fr" className="scroll-smooth dark" suppressHydrationWarning>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className="bg-white text-slate-900 dark:bg-[#090D16] dark:text-slate-50 transition-colors duration-200"
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="bg-night text-paper font-sans antialiased">
-        {children}
-        <Toaster
-          theme="dark"
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: "#141414",
-              border: "1px solid #262626",
-              color: "#fafafa",
-            },
-          }}
-        />
+      <body
+        className={`${bricolage.variable} ${inter.variable} flex min-h-screen flex-col bg-white text-slate-900 dark:bg-[#090D16] dark:text-slate-50 transition-colors duration-200`}
+      >
+        <ThemeProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

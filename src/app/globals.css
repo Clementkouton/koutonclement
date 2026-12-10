@@ -1,272 +1,222 @@
 @import "tailwindcss";
 
-/* Tailwind v4 : le mode sombre suit la classe `.dark` sur <html>
-   (pilotée par ThemeToggle + script anti-FOUC), pas prefers-color-scheme.
-   Toutes les variantes `dark:` de ce projet dépendent de cette directive. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============================================================
-   CLÉMENT LABS — Design system (SaaS Premium / Fintech moderne)
-   Vitrine : façon Stripe & Linear (blanc perle, cartes flottantes,
-   bordures Slate 200, accents orange #F97316)
-   Dashboard : inspiré Finexy (tokens clair/sombre commutables)
-   Thème global : classe `dark` (défaut) ou `light` sur <html>,
-   pilotée par ThemeToggle + script anti-FOUC dans layout.tsx.
-   ============================================================ */
+:root {
+  --background: #ffffff;
+  --surface: #f8fafc;
+  --surface-alt: #f1f5f9;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --electric: #1d4ed8;
+  --electric-hover: #1e40af;
+  --electric-soft: #dbeafe;
+  --violet: #5b21b6;
+  --violet-hover: #4c1d95;
+  --violet-soft: #ede9fe;
+  --navy: #172554;
+  --navy-deep: #0f172a;
+  --navy-foreground: #f8fafc;
+  --navy-muted: #94a3b8;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+}
 
-/* ---------- Tokens sémantiques globaux ----------
-   dark (défaut)   : fond #0A0A0A · cartes #141414 · bordures #262626
-                     texte #FFFFFF / #A3A3A3 · accent orange #F97316
-   light (premium) : fond app #F8FAFC (Slate 50) · cartes & sidebar
-                     #FFFFFF + ombre ultra-subtile · bordures #E2E8F0
-                     (Slate 200, 1px, jamais de noir) · titres #0F172A
-                     (Slate 900) · textes secondaires #475569 (Slate 600)
-                     · accent #F97316, actif sidebar #FFF7ED / #EA580C */
-:root,
 .dark {
-  --bg-primary: #0a0a0a;
-  --bg-card: #141414;
-  --bg-card-2: #1a1a1a;
-  --bg-inset: #050505;
-  --border-color: #262626;
-  --border-soft: #1f1f23;
-  --text-primary: #ffffff;
-  --text-secondary: #a3a3a3;
-  --accent: #f97316;
-  --accent-2: #f59e0b;
-  --on-accent: #0a0a0a;
-  --glass: rgba(10, 10, 10, 0.72);
-  --dot-color: rgba(255, 255, 255, 0.055);
-  --scroll-track: #0a0a0a;
-  --scroll-thumb: #262626;
-  --scroll-thumb-hover: #3f3f46;
-  color-scheme: dark;
+  --background: #090d16;
+  --surface: #0f172a;
+  --surface-alt: #172554;
+  --foreground: #f8fafc;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  /* Accent en mode sombre : bleus clairs uniquement (blue-400/300) pour un
+     contraste AA/AAA sur fond bleu nuit — les blue-600/700/800 sont réservés
+     aux fonds de boutons pleins (texte blanc). */
+  --electric: #60a5fa;
+  --electric-hover: #93c5fd;
+  --electric-soft: #172554;
+  --violet: #c4b5fd;
+  --violet-hover: #a78bfa;
+  --violet-soft: #2e1065;
+  --navy: #172554;
+  --navy-deep: #0f172a;
+  --navy-foreground: #f8fafc;
+  --navy-muted: #94a3b8;
+  --success: #4ade80;
+  --success-soft: #14532d;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
 }
 
-html.light {
-  --bg-primary: #f8fafc;      /* Slate 50 — fond global de l'application */
-  --bg-card: #ffffff;         /* Sidebar, header et cartes : blanc pur */
-  --bg-card-2: #f8fafc;       /* Surfaces de survol / zones de saisie */
-  --bg-inset: #f1f5f9;        /* Slate 100 — footer, insets */
-  --border-color: #e2e8f0;    /* Slate 200 — bordures & séparateurs 1px */
-  --border-soft: #f1f5f9;     /* Slate 100 — lignes de séparation fines */
-  --text-primary: #0f172a;    /* Slate 900 — titres & chiffres clés */
-  --text-secondary: #475569;  /* Slate 600 — textes secondaires & labels */
-  --accent: #f97316;          /* Orange 500 — boutons primaires */
-  --accent-2: #ea580c;        /* Orange 600 — dégradés & liens */
-  --on-accent: #ffffff;       /* Texte blanc sur boutons primaires */
-  --glass: rgba(255, 255, 255, 0.85);
-  --dot-color: rgba(15, 23, 42, 0.07);
-  --scroll-track: #f1f5f9;
-  --scroll-thumb: #cbd5e1;
-  --scroll-thumb-hover: #94a3b8;
-  color-scheme: light;
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-electric: var(--electric);
+  --color-electric-hover: var(--electric-hover);
+  --color-electric-soft: var(--electric-soft);
+  --color-violet: var(--violet);
+  --color-violet-hover: var(--violet-hover);
+  --color-violet-soft: var(--violet-soft);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-navy-muted: var(--navy-muted);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --font-display: var(--font-bricolage), "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), "Segoe UI", sans-serif;
 }
 
-@theme {
-  /* Palette — remappée sur les tokens globaux commutables :
-     toutes les utilités (bg-night, bg-panel, border-line, text-paper,
-     text-mist, text-flame…) suivent automatiquement le thème actif. */
-  --color-night: var(--bg-primary);
-  --color-panel: var(--bg-card);
-  --color-panel-2: var(--bg-card-2);
-  --color-line: var(--border-color);
-  --color-flame: var(--accent);
-  --color-honey: var(--accent-2);
-  --color-paper: var(--text-primary);
-  --color-mist: var(--text-secondary);
-  --color-coal: var(--bg-inset);
-
-  /* Typographie */
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-}
-
-/* ---------- Tokens du dashboard Finexy (mappés sur le thème global) ---------- */
-.dash {
-  --db-bg: var(--bg-primary);
-  --db-surface: var(--bg-card);
-  --db-surface-2: var(--bg-card-2);
-  --db-border: var(--border-color);
-  --db-text: var(--text-primary);
-  --db-muted: var(--text-secondary);
-  --db-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-}
-
-/* Ombre ultra-subtile des cartes en mode clair — séparation douce,
-   jamais de contour noir ni d'ombre marquée. */
-html.light .dash {
-  --db-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-}
-
-@layer utilities {
-  .ds-bg { background-color: var(--db-bg); }
-  .ds-surface { background-color: var(--db-surface); }
-  .ds-surface-2 { background-color: var(--db-surface-2); }
-  .ds-border { border-color: var(--db-border); }
-  .ds-text { color: var(--db-text); }
-  .ds-muted { color: var(--db-muted); }
-  .ds-shadow { box-shadow: var(--db-shadow); }
-  .ds-hover-surface:hover { background-color: var(--db-surface-2); }
-  .ds-focus:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-}
-
-/* ---------- Base ---------- */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
-  color: var(--text-primary);
+  background-color: var(--electric);
+  color: #ffffff;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--scroll-track);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--scroll-thumb);
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover);
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-/* ---------- Navigation active (navbar & sidebar) ----------
-   Dark : voile orange subtil. Light : fond #FFF7ED (Orange 50),
-   texte #EA580C (Orange 600), point indicateur #F97316 —
-   sans contour noir, style SaaS premium. */
-.nav-active {
-  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
-}
-html.light .nav-active {
-  background-color: #fff7ed;
-  color: #ea580c;
-}
-
-/* ---------- Champs de formulaire du dashboard ----------
-   Light : fond blanc ou Slate 100, bordure Slate 300 (#CBD5E1),
-   anneau de focus orange doux (ring-orange-500/20).
-   Dark : tokens existants, focus orange unifié. */
-.dash input:focus-visible,
-.dash textarea:focus-visible,
-.dash select:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
-  outline: none;
-}
-
-html.light .dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
-html.light .dash textarea,
-html.light .dash select {
-  background-color: #ffffff;
-  border-color: #cbd5e1;
-}
-
-/* ---------- Effets marketing ---------- */
-.glass-nav {
-  background: var(--glass);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-}
-
-.hero-glow {
-  background:
-    radial-gradient(600px 320px at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(900px 500px at 85% 110%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 70%);
-}
-
-.dot-grid {
-  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-
-.text-gradient-flame {
-  background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 55%, #fbbf24 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.glow-card {
-  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-}
-.glow-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 15%, transparent),
-    0 18px 50px -18px color-mix(in srgb, var(--accent) 25%, transparent);
-  transform: translateY(-3px);
-}
-
-/* Light : l'élévation au survol reste douce, jamais sombre. */
-html.light .glow-card:hover {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
-    0 16px 40px -16px rgba(15, 23, 42, 0.12);
-}
-
-@keyframes marquee-x {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 .animate-marquee {
-  animation: marquee-x 32s linear infinite;
-}
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  animation: marquee-scroll 42s linear infinite;
 }
 
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-  60% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-}
-.pulse-dot {
-  animation: pulse-dot 2.2s ease-out infinite;
-}
-
-/* ---------- Toasts sonner adaptés au thème clair ---------- */
-html.light [data-sonner-toast] {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* ---------- Impression des factures ---------- */
+@keyframes orbit-rotate-reverse {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbit-spin {
+  animation: orbit-rotate 36s linear infinite;
+}
+
+.orbit-spin-slow {
+  animation: orbit-rotate 52s linear infinite;
+}
+
+.orbit-spin-reverse {
+  animation: orbit-rotate-reverse 36s linear infinite;
+}
+
+.orbit-spin-reverse-slow {
+  animation: orbit-rotate-reverse 52s linear infinite;
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+
+.typing-dot {
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .orbit-spin,
+  .orbit-spin-slow,
+  .orbit-spin-reverse,
+  .orbit-spin-reverse-slow,
+  .typing-dot,
+  .animate-pulse-soft {
+    animation: none;
+  }
+}
+
+/* Impression de la facture (aperçu PDF-style du Portail Client) :
+   seul le contenu de la facture reste visible à l'impression. */
 @media print {
-  body * { visibility: hidden !important; }
-  .print-area, .print-area * { visibility: visible !important; }
-  .print-area {
-    position: fixed !important;
-    inset: 0 !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    box-shadow: none !important;
+  body * {
+    visibility: hidden;
   }
-  .no-print { display: none !important; }
 
-  /* Confirmation de devis (/devis) : lisibilité sur papier blanc. */
-  .devis-print, .devis-print * {
-    color: #0a0a0a !important;
-    background: transparent !important;
-    background-image: none !important;
-    border-color: #cbd5e1 !important;
-    box-shadow: none !important;
+  .invoice-print,
+  .invoice-print * {
+    visibility: visible;
   }
-  .devis-print .font-mono { color: #c2410c !important; }
+
+  .invoice-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .invoice-print .text-electric {
+    color: #1d4ed8 !important;
+  }
+
+  .invoice-print .text-muted {
+    color: #475569 !important;
+  }
+
+  .invoice-print .text-foreground {
+    color: #0f172a !important;
+  }
 }
