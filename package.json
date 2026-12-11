@@ -2,44 +2,43 @@
   "name": "webgiverse",
   "version": "1.0.0",
   "private": true,
-  "description": "Webgiverse - Agence IA & Software. Site full-stack Next.js 15 avec espace client, portail de leads et contenu centralise.",
-  "engines": {
-    "node": ">=18.18.0"
-  },
+  "description": "Portfolio & portail client Webgiverse — Clément Kouton. Automatisation IA, assistants virtuels et SaaS sur mesure.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
     "postinstall": "prisma generate",
-    "db:generate": "prisma generate",
     "db:push": "prisma db push",
-    "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "schema": "prisma/schema.prisma",
+    "seed": "node prisma/seed.mjs"
   },
   "dependencies": {
-    "@prisma/client": "^6.7.0",
-    "@tabler/icons-react": "^3.31.0",
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/space-grotesk": "^5.1.0",
+    "@prisma/client": "^6.16.2",
+    "@tabler/icons-react": "^3.34.0",
     "bcryptjs": "^3.0.2",
-    "framer-motion": "^15.0.2",
-    "next": "^15.3.2",
+    "framer-motion": "^12.23.0",
+    "groq-sdk": "^1.6.0",
+    "jose": "^6.0.11",
+    "next": "^15.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "zod": "^3.24.3"
+    "sonner": "^2.0.7",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.5",
-    "@types/node": "^22.15.0",
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "dotenv": "^16.5.0",
-    "prisma": "^6.7.0",
-    "tailwindcss": "^4.1.5",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "prisma": "^6.16.2",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.7.2"
   }
 }

@@ -1,126 +1,41 @@
-import crypto from "crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
+import { db } from "@/lib/db";
+import { COOKIE_NAME, signSession, verifySession, type SessionPayload } from "@/lib/jwt";
 
-const SESSION_COOKIE = "webgiverse_session";
-export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
-export const REMEMBER_ME_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-
-export type SessionPayload = {
-  userId: string;
-  email: string;
-  role: string;
-  name: string;
-  exp: number;
+/** Options du cookie de session (HttpOnly, 7 jours). */
+export const sessionCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 24 * 7,
 };
 
-/* Secret HMAC : AUTH_SECRET du .env en priorité. S'il est absent, on génère un
-   secret aléatoire éphémère pour que l'espace client reste fonctionnel sans
-   configuration (les sessions sont alors invalidées à chaque redémarrage).
-   Aucun secret par défaut n'est committé dans le code. */
-let ephemeralSecret: string | null = null;
-
-function getSecret(): string {
-  const secret = process.env.AUTH_SECRET;
-  if (secret && secret.length >= 16) {
-    return secret;
-  }
-  if (!ephemeralSecret) {
-    ephemeralSecret = crypto.randomBytes(32).toString("base64");
-    console.warn(
-      "AUTH_SECRET absent de .env — secret de session éphémère généré. " +
-        "Copiez .env.example vers .env et définissez AUTH_SECRET pour des sessions persistantes."
-    );
-  }
-  return ephemeralSecret;
+/** Signe un JWT et pose le cookie HttpOnly. */
+export async function createSessionCookie(payload: SessionPayload) {
+  const token = await signSession(payload);
+  const store = await cookies();
+  store.set(COOKIE_NAME, token, sessionCookieOptions);
 }
 
-function base64url(input: Buffer | string): string {
-  return Buffer.from(input).toString("base64url");
+/** Supprime le cookie de session. */
+export async function clearSessionCookie() {
+  const store = await cookies();
+  store.set(COOKIE_NAME, "", { ...sessionCookieOptions, maxAge: 0 });
 }
 
-function sign(data: string): string {
-  return crypto.createHmac("sha256", getSecret()).update(data).digest("base64url");
+/** Récupère le payload JWT depuis le cookie (léger, sans DB). */
+export async function getSessionPayload(): Promise<SessionPayload | null> {
+  const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+  return verifySession(token);
 }
 
-function constantTimeEquals(a: string, b: string): boolean {
-  const bufferA = Buffer.from(a);
-  const bufferB = Buffer.from(b);
-  if (bufferA.length !== bufferB.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(bufferA, bufferB);
+/** Récupère l'utilisateur complet depuis la base (pour les pages serveur). */
+export async function getCurrentUser() {
+  const payload = await getSessionPayload();
+  if (!payload) return null;
+  const user = await db.user.findUnique({ where: { id: payload.sub } });
+  return user;
 }
-
-export function createSessionToken(
-  payload: Omit<SessionPayload, "exp">,
-  maxAgeSeconds: number = SESSION_MAX_AGE_SECONDS
-): string {
-  const fullPayload: SessionPayload = {
-    ...payload,
-    exp: Math.floor(Date.now() / 1000) + maxAgeSeconds,
-  };
-  const data = base64url(JSON.stringify(fullPayload));
-  return `${data}.${sign(data)}`;
-}
-
-export function verifySessionToken(token: string | undefined): SessionPayload | null {
-  if (!token) {
-    return null;
-  }
-  const separatorIndex = token.lastIndexOf(".");
-  if (separatorIndex <= 0) {
-    return null;
-  }
-  const data = token.slice(0, separatorIndex);
-  const signature = token.slice(separatorIndex + 1);
-  if (!constantTimeEquals(signature, sign(data))) {
-    return null;
-  }
-  try {
-    const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8")) as SessionPayload;
-    if (typeof payload.exp !== "number" || payload.exp < Math.floor(Date.now() / 1000)) {
-      return null;
-    }
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-export async function getSession(): Promise<SessionPayload | null> {
-  const cookieStore = await cookies();
-  return verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-}
-
-export async function setSessionCookie(
-  payload: Omit<SessionPayload, "exp">,
-  maxAgeSeconds: number = SESSION_MAX_AGE_SECONDS
-): Promise<void> {
-  const cookieStore = await cookies();
-  /* Flag Secure : uniquement si le trafic est réellement servi en HTTPS
-     (x-forwarded-proto). Un flag basé sur NODE_ENV casse la connexion sur les
-     déploiements HTTP en LAN (ex. http://192.168.x.x:3000) : Chrome refuse
-     d'enregistrer un cookie Secure non-HTTPS et la session ne survit pas. */
-  const headerStore = await headers();
-  const proto = (headerStore.get("x-forwarded-proto") ?? "http").split(",")[0].trim();
-  cookieStore.set(SESSION_COOKIE, createSessionToken(payload, maxAgeSeconds), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: proto === "https",
-    maxAge: maxAgeSeconds,
-    path: "/",
-  });
-}
-
-export async function clearSessionCookie(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 0,
-    path: "/",
-  });
-}
-
-export const sessionCookieName = SESSION_COOKIE;
