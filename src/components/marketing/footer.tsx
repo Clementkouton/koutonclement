@@ -9,7 +9,7 @@ import {
   IconMail,
   IconMapPin,
 } from "@tabler/icons-react";
-import { OWNER } from "@/lib/content";
+import { OWNER, PROJECTS } from "@/lib/content";
 import { BrandMark, BrandWord } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +71,12 @@ export function Footer() {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
               Plateformes SaaS sur mesure, workflows d&apos;automatisation IA et assistants virtuels.
               Conçus avec la rigueur d&apos;un ingénieur génie logiciel, mesurés en ROI client.
+            </p>
+            {/* Badge de statut opérationnel — chiffres réels du catalogue projets */}
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3.5 py-1.5 text-xs font-medium text-green-700 dark:text-green-300">
+              <span className="h-2 w-2 rounded-full bg-green-500 pulse-dot dark:bg-green-400" />
+              {PROJECTS.filter((p) => p.status.toLowerCase().includes("production")).length}/
+              {PROJECTS.length} plateformes opérationnelles
             </p>
             <div className="mt-5 flex gap-2.5">
               <a

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { IconLoader2, IconLogin, IconUserBolt } from "@tabler/icons-react";
+import { AuthShell } from "@/components/auth/auth-shell";
 
 const DEMO_ACCOUNTS = [
   { label: "Compte Client démo", email: "client@webgiverse.bj", password: "demo1234" },
@@ -127,8 +128,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+    <AuthShell title="Votre Centre de Commandement client.">
+      <Suspense>
+        <LoginForm />
+      </Suspense>
+    </AuthShell>
   );
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { IconLoader2, IconUserPlus, IconRocket } from "@tabler/icons-react";
 import { PLAN_LABELS } from "@/lib/utils";
+import { AuthShell } from "@/components/auth/auth-shell";
 
 const CURRENCIES = ["FCFA", "USD", "EUR"];
 
@@ -170,8 +171,10 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense>
-      <RegisterForm />
-    </Suspense>
+    <AuthShell title="Créez votre espace de pilotage.">
+      <Suspense>
+        <RegisterForm />
+      </Suspense>
+    </AuthShell>
   );
 }

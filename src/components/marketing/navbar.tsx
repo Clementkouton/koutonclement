@@ -8,6 +8,7 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandMark, BrandWord } from "@/components/brand-logo";
+import { LiquidGlassButton } from "@/components/ui/21st/liquid-glass-button";
 
 interface NavbarProps {
   user: {
@@ -26,9 +27,10 @@ const LINKS = [
 ];
 
 /**
- * Navbar CLÉMENT LABS — SaaS premium, une seule ligne sur desktop.
- * Conteneur fluide max-w-[1640px] · liens `whitespace-nowrap shrink-0` (aucun
- * retour à la ligne, même à 1280px) · tiroir mobile sous 1024px.
+ * Navbar CLÉMENT LABS — pattern « Limelight Nav » 21st.dev : indicateur
+ * lumineux actif animé (layoutId) sous le lien courant. Conteneur fluide
+ * max-w-[1640px] · liens `whitespace-nowrap shrink-0` sur 1 ligne stricte ·
+ * tiroir mobile sous 1024px · CTA LiquidGlassButton « Démarrer un projet ».
  */
 export function Navbar({ user }: NavbarProps) {
   const [open, setOpen] = useState(false);
@@ -45,9 +47,9 @@ export function Navbar({ user }: NavbarProps) {
               <BrandWord className="text-lg" />
             </Link>
 
-            {/* Liens centraux — une seule ligne, fluides et aérés
-                (gap resserré sous xl : 6 liens doivent tenir à 1024px) */}
-            <div className="hidden items-center gap-5 text-sm font-medium lg:flex xl:gap-7">
+            {/* Liens centraux — indicateur actif animé (layoutId partagé),
+                une seule ligne stricte même à 1280px */}
+            <div className="hidden items-center gap-1 text-sm font-medium lg:flex xl:gap-2">
               {LINKS.map((link) => {
                 // Route imbriquée incluse : /projects/stagetrack active « Projets ».
                 const active =
@@ -57,19 +59,24 @@ export function Navbar({ user }: NavbarProps) {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 transition-colors",
-                      active
-                        ? "nav-active text-flame"
-                        : "text-mist hover:text-flame"
+                      "relative shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors",
+                      active ? "text-flame" : "text-mist hover:text-flame"
                     )}
                   >
-                    {link.label}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-active-underline"
+                        className="absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full bg-flame shadow-sm shadow-flame/50"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
                   </Link>
                 );
               })}
             </div>
 
-            {/* Actions à droite — thème, espace client, RDV */}
+            {/* Actions à droite — thème, espace client, CTA principal */}
             <div className="flex shrink-0 items-center gap-3">
               <ThemeToggle className="h-9 w-9 rounded-full" />
               <Link
@@ -78,12 +85,13 @@ export function Navbar({ user }: NavbarProps) {
               >
                 Espace Client
               </Link>
-              <Link
-                href="/contact?intent=call"
-                className="hidden items-center gap-2 whitespace-nowrap rounded-xl bg-flame px-4 py-2 text-sm font-semibold text-[var(--on-accent)] shadow-sm shadow-orange-500/20 transition-colors hover:bg-honey sm:inline-flex"
+              <LiquidGlassButton
+                href="/contact?intent=project"
+                className="hidden sm:inline-flex"
+                ariaLabel="Démarrer un projet avec Clément Labs"
               >
-                Réserver un appel
-              </Link>
+                Démarrer un projet
+              </LiquidGlassButton>
               {/* Hamburger — tiroir mobile sous 1024px */}
               <button
                 onClick={() => setOpen(!open)}
@@ -134,11 +142,11 @@ export function Navbar({ user }: NavbarProps) {
                     Espace Client
                   </Link>
                   <Link
-                    href="/contact?intent=call"
+                    href="/contact?intent=project"
                     onClick={() => setOpen(false)}
                     className="flex-1 whitespace-nowrap rounded-xl bg-flame px-3 py-2.5 text-center text-sm font-semibold text-[var(--on-accent)] shadow-sm shadow-orange-500/20"
                   >
-                    Réserver un appel
+                    Démarrer un projet
                   </Link>
                 </div>
               </div>

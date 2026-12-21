@@ -222,7 +222,7 @@ export function DevisSimulator({ preselectedService }: DevisSimulatorProps) {
             <p>
               <span className="font-semibold text-paper">Fondateur :</span> Clément Kouton — Ingénieur Génie Logiciel (Master 2 IFRI)
             </p>
-            <p>Site web : https://vercel.app · {OWNER.email} · WhatsApp : {OWNER.whatsapp}</p>
+            <p>Site web : https://webgiverse.vercel.app · {OWNER.email} · WhatsApp : {OWNER.whatsapp}</p>
             <p>Abomey-Calavi / Cotonou, Bénin</p>
           </div>
         </div>
@@ -309,7 +309,7 @@ export function DevisSimulator({ preselectedService }: DevisSimulatorProps) {
             carte bancaire ou virement ; facture automatique disponible dans l&apos;espace client.
           </p>
           <p>
-            Clément Labs · Clément Kouton · {OWNER.email} · WhatsApp {OWNER.whatsapp} · https://vercel.app
+            Clément Labs · Clément Kouton · {OWNER.email} · WhatsApp {OWNER.whatsapp} · https://webgiverse.vercel.app
           </p>
         </div>
 
