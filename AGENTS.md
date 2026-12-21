@@ -4,10 +4,12 @@ Instructions pour tout agent (Claude, Cursor, Codex…) travaillant sur ce dép�
 
 ## Skills & Règles d'Ingénierie Obligatoires
 Avant toute génération ou modification de code, applique strictement les directives des skills locaux :
+- `.claude/skills/design-anti-slop/SKILL.md` (composants natifs niveau 21st.dev — Framer Motion + Tailwind v4 — charte chromatique stricte, zéro AI slop)
+- `.claude/skills/seo-google/SKILL.md` (métadonnées Next.js, JSON-LD Schema.org, robots.ts / sitemap.ts, balises canonical)
 - `.claude/skills/anti-vibe-coding/SKILL.md` (zéro TODO, TypeScript strict, try/catch, sérialisation)
 - `.claude/skills/ui-ux-design-system/SKILL.md` (design system dark/light, ergonomie, branding Clément Labs)
 - `.claude/skills/unslop-design/SKILL.md` (artisanat UI/UX, zéro cliché AI slop, hiérarchie typographique et finitions studio)
-- `.claude/skills/security-hardening/SKILL.md` (RBAC serveur, validation stricte, sécurité paiements & IA)
+- `.claude/skills/security-hardening/SKILL.md` (en-têtes HTTP, RBAC serveur, validation Zod, sécurité paiements & IA)
 - `.claude/skills/postgres-neon-prisma/SKILL.md` (PostgreSQL/Neon exclusif, transactions atomiques)
 - `.claude/skills/saspay/SKILL.md` (intégration officielle des paiements SasPay)
 
