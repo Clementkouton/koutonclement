@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import { ProjectsExplorer } from "@/components/marketing/projects-explorer";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projets & Études de cas",
   description:
     "Études de cas complètes : StageTrack, NexiRole, Ovyxora, FailleLab, Webgiverse Tools et Webgiverse Drop — 6 plateformes SaaS et systèmes IA en production.",
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    title: "Projets & Études de cas — Clément Labs",
+    description:
+      "6 plateformes SaaS et systèmes IA en production : architectures, métriques et résultats mesurables.",
+    type: "website",
+    url: `${SITE_URL}/projects`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Projets & Études de cas",
+    description: "6 plateformes SaaS et systèmes IA en production — études de cas complètes.",
+  },
 };
 
 export default function ProjectsPage() {

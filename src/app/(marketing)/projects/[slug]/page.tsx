@@ -11,6 +11,8 @@ import {
 } from "@tabler/icons-react";
 import { PROJECTS, SERVICE_POLES, type ServicePole } from "@/lib/content";
 import { Reveal } from "@/components/marketing/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -24,9 +26,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return { title: "Projet introuvable" };
+  const description = project.summary.slice(0, 155);
   return {
     title: `${project.title} — Étude de cas`,
-    description: project.summary.slice(0, 155),
+    description,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      title: `${project.title} — Étude de cas | Clément Labs`,
+      description,
+      type: "article",
+      url: `${SITE_URL}/projects/${project.slug}`,
+    },
+    twitter: { card: "summary_large_image", title: project.title, description },
   };
 }
 
@@ -43,6 +54,21 @@ export default async function ProjectCasePage({ params }: Props) {
 
   return (
     <article className="pt-32 pb-24">
+      {/* Données structurées — SoftwareApplication (skill seo-google) */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: project.title,
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          description: project.summary,
+          url: `${SITE_URL}/projects/${project.slug}`,
+          author: { "@type": "Person", name: "Clément Kouton" },
+          publisher: { "@type": "Organization", name: SITE_NAME },
+          featureList: project.stack,
+        }}
+      />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Retour */}
         <Link

@@ -14,11 +14,25 @@ import { SERVICE_POLES } from "@/lib/content";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
 import { getSessionPayload } from "@/lib/auth";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services & Tarifs",
   description:
     "Développement Web & Architecture SaaS, automatisation IA & workflows métiers, assistants virtuels & chatbots IA, audit & sécurité des applications web. Détails, délais et tarifs sur chaque page service.",
+  alternates: { canonical: "/services" },
+  openGraph: {
+    title: "Services & Tarifs — Clément Labs",
+    description:
+      "SaaS sur mesure, automatisation IA, assistants virtuels et audit sécurité — délais, process et tarifs transparents.",
+    type: "website",
+    url: `${SITE_URL}/services`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Services & Tarifs — Clément Labs",
+    description: "SaaS, automatisation IA, assistants virtuels, audit sécurité — tarifs transparents.",
+  },
 };
 
 const POLE_ICONS = [IconCode, IconRobot, IconMessageChatbot, IconShieldLock];

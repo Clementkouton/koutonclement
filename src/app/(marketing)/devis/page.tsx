@@ -8,11 +8,25 @@ import {
 } from "@tabler/icons-react";
 import { DevisSimulator } from "@/components/marketing/devis-simulator";
 import { Reveal } from "@/components/marketing/reveal";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Estimation & Devis en ligne — Simulateur interactif",
   description:
     "Configurez votre projet (Développement Web & SaaS, Automatisation IA, Assistant virtuel, Audit & Sécurité) et obtenez une fourchette estimative instantanée en FCFA, USD ou EUR. Devis détaillé gratuit sous 24h.",
+  alternates: { canonical: "/devis" },
+  openGraph: {
+    title: "Estimation & Devis en ligne — Clément Labs",
+    description:
+      "Simulateur interactif : fourchette estimative instantanée en FCFA, USD ou EUR. Devis détaillé gratuit sous 24h.",
+    type: "website",
+    url: `${SITE_URL}/devis`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Estimation & Devis en ligne",
+    description: "Simulateur interactif — fourchette estimative instantanée, devis gratuit sous 24h.",
+  },
 };
 
 interface Props {

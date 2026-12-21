@@ -14,6 +14,8 @@ import { ServiceActions } from "@/components/marketing/service-actions";
 import { ServiceExamplesGrid } from "@/components/marketing/examples-grid";
 import { Reveal } from "@/components/marketing/reveal";
 import { getSessionPayload } from "@/lib/auth";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -27,9 +29,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const pole = SERVICE_POLES.find((p) => p.id === slug);
   if (!pole) return { title: "Service introuvable" };
+  const description = `${pole.tagline}. ${pole.description.slice(0, 120)}…`;
   return {
     title: `${pole.title} — Service`,
-    description: `${pole.tagline}. ${pole.description.slice(0, 120)}…`,
+    description,
+    alternates: { canonical: `/services/${pole.id}` },
+    openGraph: {
+      title: `${pole.title} — Service | Clément Labs`,
+      description,
+      type: "website",
+      url: `${SITE_URL}/services/${pole.id}`,
+    },
+    twitter: { card: "summary_large_image", title: pole.title, description },
   };
 }
 
@@ -47,6 +58,19 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   return (
     <article className="pt-32 pb-24">
+      {/* Données structurées — Service (skill seo-google) */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: pole.title,
+          serviceType: pole.tagline,
+          description: pole.description,
+          url: `${SITE_URL}/services/${pole.id}`,
+          provider: { "@type": "Organization", name: SITE_NAME },
+          areaServed: ["BJ", "FR", "CI", "SN"],
+        }}
+      />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* ---------- Fil d'Ariane : Accueil > Services > [Nom du Service] ---------- */}
         <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1.5 text-sm text-mist">
