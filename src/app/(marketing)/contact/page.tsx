@@ -11,11 +11,25 @@ import {
 import { OWNER, PROJECTS, SERVICE_POLES } from "@/lib/content";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
     "Discutons de votre projet : automatisation IA, assistant virtuel ou SaaS sur mesure. Réponse sous 24h ouvrées. WhatsApp direct, e-mail et GitHub.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact — Clément Labs",
+    description:
+      "Discutons de votre projet : automatisation IA, assistant virtuel ou SaaS sur mesure. Réponse sous 24h ouvrées.",
+    type: "website",
+    url: `${SITE_URL}/contact`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact — Clément Labs",
+    description: "Automatisation IA, SaaS sur mesure, sécurité web — réponse sous 24h ouvrées.",
+  },
 };
 
 const AVAILABILITY_SLOTS = [

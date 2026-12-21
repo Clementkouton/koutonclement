@@ -13,11 +13,48 @@ import {
 } from "@tabler/icons-react";
 import { ABOUT_TIMELINE, SKILLS, VALUES, OWNER } from "@/lib/content";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "À propos",
   description:
     "Clément Kouton — ingénieur génie logiciel, Master 2 GL à l'IFRI, diplômé de l'INSTI Lokossa, fondateur de l'agence IA Webgiverse (webgiverse.vercel.app). IA & automatisation, génie logiciel, design produit.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "À propos — Clément Kouton | Clément Labs",
+    description:
+      "Ingénieur génie logiciel (Master 2 GL à l'IFRI), fondateur de l'agence IA Webgiverse. IA & automatisation, génie logiciel, design produit.",
+    type: "profile",
+    url: `${SITE_URL}/about`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "À propos — Clément Kouton",
+    description:
+      "Ingénieur génie logiciel, fondateur de l'agence IA Webgiverse. IA & automatisation, SaaS, sécurité web.",
+  },
+};
+
+/** Person — données structurées de la page À propos (skill seo-google). */
+const PERSON_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Clément Kouton",
+  jobTitle: "Ingénieur Génie Logiciel",
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "IFRI — Université d'Abomey-Calavi (UAC)" },
+    { "@type": "CollegeOrUniversity", name: "INSTI Lokossa (UNSTIM)" },
+  ],
+  worksFor: { "@type": "Organization", name: "Clément Labs" },
+  description:
+    "Ingénieur génie logiciel, fondateur de l'agence IA Webgiverse — automatisation IA, plateformes SaaS sur mesure, design produit.",
+  url: `${SITE_URL}/about`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Abomey-Calavi / Lokossa",
+    addressCountry: "BJ",
+  },
 };
 
 const SKILL_ICONS = [IconRobot, IconCode, IconPalette];
@@ -26,6 +63,8 @@ const VALUE_ICONS = [IconShieldCheck, IconTargetArrow, IconClockPlay];
 export default function AboutPage() {
   return (
     <div className="pt-32 pb-24">
+      {/* Données structurées — Person (skill seo-google) */}
+      <JsonLd data={PERSON_JSON_LD} />
       <div className="w-full max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
         {/* ---------- Storytelling ---------- */}
         <div className="grid items-center gap-12 lg:grid-cols-2">

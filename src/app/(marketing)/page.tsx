@@ -11,11 +11,14 @@ import {
   IconQuote,
   IconCalendarPlus,
 } from "@tabler/icons-react";
-import { PROJECTS, SERVICE_POLES, TESTIMONIALS, OWNER } from "@/lib/content";
+import { PROJECTS, SERVICE_POLES, TESTIMONIALS, OWNER, FAQS } from "@/lib/content";
 import { Hero } from "@/components/marketing/hero";
 import { ProjectCard } from "@/components/marketing/project-card";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { Reveal, SectionHeading } from "@/components/marketing/reveal";
+import { SpotlightCard } from "@/components/ui/21st/spotlight-card";
+import { LiquidGlassButton } from "@/components/ui/21st/liquid-glass-button";
+import { JsonLd } from "@/components/seo/json-ld";
 import { cn } from "@/lib/utils";
 
 const PROCESS_STEPS = [
@@ -49,6 +52,18 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Données structurées — FAQPage (skill seo-google) */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
+        }}
+      />
       <Hero />
 
       {/* ---------- Projets phares : grille asymétrique ---------- */}
@@ -105,23 +120,25 @@ export default function HomePage() {
           <div className="mt-14 grid gap-6 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
             {PROCESS_STEPS.map((step, i) => (
               <Reveal key={step.number} delay={i * 0.12}>
-                <div className="glow-card relative h-full rounded-3xl border border-line bg-night p-8">
-                  <span className="absolute right-7 top-6 font-display text-5xl font-bold text-line/80">
-                    {step.number}
-                  </span>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-flame/10 border border-flame/30 text-flame">
-                    <step.icon size={22} stroke={1.7} />
-                  </span>
-                  <h3 className="mt-6 font-display text-xl font-bold text-paper">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-mist">{step.description}</p>
-                </div>
+                <SpotlightCard className="bg-night">
+                  <div className="relative p-8">
+                    <span className="absolute right-7 top-6 font-display text-5xl font-bold text-line/80">
+                      {step.number}
+                    </span>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-flame/10 border border-flame/30 text-flame">
+                      <step.icon size={22} stroke={1.7} />
+                    </span>
+                    <h3 className="mt-6 font-display text-xl font-bold text-paper">{step.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-mist">{step.description}</p>
+                  </div>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- Aperçu des services ---------- */}
+      {/* ---------- Aperçu des services — grille Bento (pattern Features 8) ---------- */}
       <section className="py-24">
         <div className="w-full max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
           <Reveal>
@@ -132,35 +149,49 @@ export default function HomePage() {
             />
           </Reveal>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-6 lg:grid-cols-6">
             {SERVICE_POLES.map((pole, i) => {
               const Icon = SERVICE_ICONS[i];
               return (
-                <Reveal key={pole.id} delay={i * 0.08}>
-                  <Link
-                    href={`/services/${pole.id}`}
-                    className="glow-card group flex h-full flex-col rounded-3xl border border-line bg-panel p-7"
-                  >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-flame/10 border border-flame/30 text-flame transition-transform group-hover:scale-110">
-                      <Icon size={22} stroke={1.7} />
-                    </span>
-                    <h3 className="mt-6 font-display text-lg font-bold leading-snug text-paper group-hover:text-flame">
-                      {pole.title}
-                    </h3>
-                    <p className="mt-2 text-xs font-medium uppercase tracking-wide text-honey/80">
-                      {pole.tagline}
-                    </p>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">
-                      {pole.description.slice(0, 120)}…
-                    </p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-flame">
-                      En savoir plus
-                      <IconArrowRight
-                        size={15}
-                        stroke={2}
-                        className="transition-transform group-hover:translate-x-1"
-                      />
-                    </span>
+                <Reveal
+                  key={pole.id}
+                  delay={i * 0.08}
+                  className={cn(
+                    i === 0 && "lg:col-span-4",
+                    i === 1 && "lg:col-span-2",
+                    i === 2 && "lg:col-span-2",
+                    i === 3 && "lg:col-span-4"
+                  )}
+                >
+                  <Link href={`/services/${pole.id}`} className="block h-full" aria-label={`${pole.title} — détails du service`}>
+                    <SpotlightCard>
+                      <div className="flex h-full flex-col p-7">
+                        <div className="flex items-center gap-4">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-flame/10 border border-flame/30 text-flame transition-transform group-hover:scale-110">
+                            <Icon size={22} stroke={1.7} />
+                          </span>
+                          <div>
+                            <h3 className="font-display text-lg font-bold leading-snug text-paper group-hover:text-flame">
+                              {pole.title}
+                            </h3>
+                            <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-honey/80">
+                              {pole.tagline}
+                            </p>
+                          </div>
+                        </div>
+                        <p className={cn("mt-4 flex-1 text-sm leading-relaxed text-mist", i % 2 === 0 ? "" : "line-clamp-3")}>
+                          {pole.description.slice(0, i % 2 === 0 ? 200 : 120)}…
+                        </p>
+                        <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-flame">
+                          En savoir plus
+                          <IconArrowRight
+                            size={15}
+                            stroke={2}
+                            className="transition-transform group-hover:translate-x-1"
+                          />
+                        </span>
+                      </div>
+                    </SpotlightCard>
                   </Link>
                 </Reveal>
               );
@@ -183,25 +214,27 @@ export default function HomePage() {
           <div className="mt-14 grid gap-6 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.08}>
-                <figure className="glow-card flex h-full flex-col rounded-3xl border border-line bg-night p-8">
-                  <IconQuote size={28} stroke={1.5} className="text-flame/60" />
-                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-paper/90">
-                    « {t.quote} »
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-flame font-display text-sm font-bold text-night">
-                      {t.name
-                        .split(" ")
-                        .map((p) => p[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-paper">{t.name}</p>
-                      <p className="text-xs text-mist">{t.role}</p>
-                    </div>
-                  </figcaption>
-                </figure>
+                <SpotlightCard as="figure" className="bg-night">
+                  <div className="flex h-full flex-col p-8">
+                    <IconQuote size={28} stroke={1.5} className="text-flame/60" />
+                    <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-paper/90">
+                      « {t.quote} »
+                    </blockquote>
+                    <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-flame font-display text-sm font-bold text-night">
+                        {t.name
+                          .split(" ")
+                          .map((p) => p[0])
+                          .slice(0, 2)
+                          .join("")}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-paper">{t.name}</p>
+                        <p className="text-xs text-mist">{t.role}</p>
+                      </div>
+                    </figcaption>
+                  </div>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>
@@ -243,19 +276,13 @@ export default function HomePage() {
                   proposer un plan concret. Gratuit, sans engagement.
                 </p>
                 <div className="mt-9 flex flex-wrap justify-center gap-4">
-                  <Link
-                    href="/contact?intent=call"
-                    className="inline-flex items-center gap-2 rounded-full bg-flame px-8 py-3.5 font-semibold text-night shadow-xl shadow-flame/25 transition-transform hover:scale-[1.03]"
-                  >
+                  <LiquidGlassButton href="/contact?intent=call" size="lg">
                     <IconCalendarPlus size={18} stroke={2} />
                     Réserver un appel gratuit
-                  </Link>
-                  <Link
-                    href="/services"
-                    className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-8 py-3.5 font-semibold text-paper transition-colors hover:border-flame/50 hover:text-flame"
-                  >
+                  </LiquidGlassButton>
+                  <LiquidGlassButton href="/services" size="lg" variant="glass">
                     Voir les packs & tarifs
-                  </Link>
+                  </LiquidGlassButton>
                 </div>
               </div>
             </div>
