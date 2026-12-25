@@ -58,7 +58,7 @@ export function Hero() {
             variants={item}
             className="mt-7 font-display text-5xl font-bold leading-[1.08] tracking-tight text-paper sm:text-6xl lg:text-7xl"
           >
-            Clément Labs construit <TextRotate phrases={EXPERTISES} className="align-baseline" />.
+            Clément Labs construit <TextRotate phrases={EXPERTISES} className="align-baseline" />
           </motion.h1>
 
           {/* Sous-titre */}
